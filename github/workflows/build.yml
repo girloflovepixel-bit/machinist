@@ -41,9 +41,9 @@ jobs:
 
       - name: App icon (only if icon.png exists in the repo)
         run: |
-          if [ -f icon.png ]; then
+          if [ -f icon-text.png ]; then
             mkdir -p assets
-            cp icon.png assets/logo.png
+            cp icon-text.png assets/logo.png
             npm install --save-dev @capacitor/assets
             npx capacitor-assets generate --android --iconBackgroundColor "#0b1a33" --iconBackgroundColorDark "#0b1a33"
           else
