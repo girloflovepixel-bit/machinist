@@ -973,15 +973,52 @@ D باید از d بزرگ‌تر و L مثبت باشد|D دەبێت لە d گ�
 پرداخت و پخ|پوختکردن و پەخ|Finish and chamfer|تشطيب وشطف
 در حال کار...|کار دەکات...|Working...|جارٍ العمل...`;
 let L=null;try{L=localStorage.getItem('lang')}catch(e){}
-const i={ku:1,en:2,ar:3}[L];
+const i={ku:1,en:2,ar:3,ru:2,fr:2,de:2,ja:2,zh:2,it:2}[L];
+const D2=`ماشین‌کار|Станочник|Machiniste|Zerspaner|機械加工|机械工|Meccanico
+بازگشت|Назад|Retour|Zurück|戻る|返回|Indietro
+فلنج|Фланец|Bride|Flansch|フランジ|法兰|Flangia
+زاویه مخروط تراش|Угол конуса токарного станка|Angle de cône au tour|Drehkegelwinkel|旋盤テーパ角度|车床锥度角|Angolo del cono al tornio
+سوراخ‌های فلنج|Болтовые отверстия фланца|Trous de boulons de bride|Flanschbohrungen|フランジのボルト穴|法兰螺栓孔|Fori dei bulloni della flangia
+چرخ‌دنده و دستگاه تقسیم|Шестерни и делительная головка|Engrenages et diviseur|Zahnrad und Teilkopf|歯車と割出し台|齿轮与分度头|Ingranaggi e testa divisoria
+قلاویز و حدیده|Метчики и плашки|Tarauds et filières|Gewindebohrer und Schneideisen|タップとダイス|丝锥与板牙|Maschi e filiere
+کدهای CNC|Коды ЧПУ|Codes CNC|CNC-Codes|CNCコード|数控代码|Codici CNC
+شکل مخروط|Чертёж конуса|Dessin du cône|Kegelzeichnung|テーパ図|锥度图|Disegno del cono
+قطر بزرگ D (mm)|Большой диаметр D (мм)|Grand diamètre D (mm)|Großer Durchmesser D (mm)|大径 D (mm)|大端直径 D (mm)|Diametro maggiore D (mm)
+قطر کوچک d (mm)|Малый диаметр d (мм)|Petit diamètre d (mm)|Kleiner Durchmesser d (mm)|小径 d (mm)|小端直径 d (mm)|Diametro minore d (mm)
+طول مخروط L (mm)|Длина конуса L (мм)|Longueur du cône L (mm)|Kegellänge L (mm)|テーパ長さ L (mm)|锥度长度 L (mm)|Lunghezza del cono L (mm)
+محاسبه|Рассчитать|Calculer|Berechnen|計算|计算|Calcola
+نتیجه اینجا نمایش داده می‌شود|Результат появится здесь|Le résultat s'affiche ici|Das Ergebnis erscheint hier|結果はここに表示されます|结果显示在这里|Il risultato appare qui
+شیب (mm/mm):|Уклон (мм/мм):|Pente (mm/mm) :|Neigung (mm/mm):|勾配 (mm/mm):|斜率 (mm/mm)：|Pendenza (mm/mm):
+نسبت مخروط:|Конусность:|Conicité :|Kegelverhältnis:|テーパ比:|锥度比：|Rapporto di conicità:
+زاویه تنظیم سُپُرت (نصف زاویه):|Угол поворота суппорта (половина):|Angle du traînard (moitié) :|Oberschlittenwinkel (halb):|複式刃物台の角度(半角):|小刀架角度(半角)：|Angolo del carrello (metà):
+زاویه کامل:|Полный угол:|Angle total :|Gesamtwinkel:|全角:|全角：|Angolo totale:
+تعداد سوراخ|Количество отверстий|Nombre de trous|Anzahl der Bohrungen|穴の数|孔数|Numero di fori
+قطر دایره سوراخ‌ها|Диаметр окружности отверстий|Diamètre du cercle de perçage|Lochkreisdurchmesser|ボルト円直径|螺栓孔分布圆直径|Diametro del cerchio dei fori
+شعاع دایره سوراخ‌ها|Радиус окружности отверстий|Rayon du cercle de perçage|Lochkreisradius|ボルト円半径|螺栓孔分布圆半径|Raggio del cerchio dei fori
+زاویه شروع (درجه)|Начальный угол (град)|Angle de départ (deg)|Startwinkel (Grad)|開始角度(度)|起始角度(度)|Angolo iniziale (gradi)
+فاصله مرکز تا مرکز هر دو سوراخ مجاور:|Расстояние между центрами соседних отверстий:|Entraxe de deux trous voisins :|Mittenabstand benachbarter Bohrungen:|隣接する穴の中心間距離:|相邻孔中心距：|Interasse tra fori adiacenti:
+زاویه بین سوراخ‌ها:|Угол между отверстиями:|Angle entre les trous :|Winkel zwischen den Bohrungen:|穴の間の角度:|孔间夹角：|Angolo tra i fori:
+سوراخ|Отверстие|Trou|Bohrung|穴|孔|Foro
+زاویه|Угол|Angle|Winkel|角度|角度|Angolo
+تعداد دندانه‌ی چرخ‌دنده (تعداد تقسیم)|Число зубьев шестерни (делений)|Nombre de dents (divisions)|Zähnezahl (Teilungen)|歯数(分割数)|齿轮齿数(等分数)|Numero di denti (divisioni)
+نسبت دستگاه تقسیم|Передаточное число головки|Rapport du diviseur|Teilkopfübersetzung|割出し台の比|分度头速比|Rapporto della testa divisoria
+صفحه‌ی سوراخ‌دار|Делительный диск|Plateau diviseur|Lochscheibe|割出し板|分度盘|Disco divisore
+مدول (mm)|Модуль (мм)|Module (mm)|Modul (mm)|モジュール (mm)|模数 (mm)|Modulo (mm)
+قطر گام (mm)|Делительный диаметр (мм)|Diamètre primitif (mm)|Teilkreisdurchmesser (mm)|ピッチ円直径 (mm)|分度圆直径 (mm)|Diametro primitivo (mm)
+رزوه‌ی استاندارد|Стандартная резьба|Filetage standard|Standardgewinde|標準ねじ|标准螺纹|Filettatura standard
+قطر اسمی D (mm)|Номинальный диаметр D (мм)|Diamètre nominal D (mm)|Nenndurchmesser D (mm)|呼び径 D (mm)|公称直径 D (mm)|Diametro nominale D (mm)
+گام P (mm)|Шаг P (мм)|Pas P (mm)|Steigung P (mm)|ピッチ P (mm)|螺距 P (mm)|Passo P (mm)
+مته قلاویز|Сверло под метчик|Foret de taraudage|Kernlochbohrer|下穴ドリル|底孔钻头|Punta per maschiatura`;
+
 const go=()=>{
  const b=document.createElement('button');b.textContent='🌐';b.style.cssText='position:fixed;bottom:12px;left:12px;font-size:22px;border-radius:50%;width:46px;height:46px;z-index:50';
- const pick=()=>{const o=document.createElement('div');o.translate=false;o.dataset.x=1;o.style.cssText='position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:12px;padding:32px';
-  [['fa','فارسی'],['ku','کوردی'],['en','English'],['ar','العربية']].forEach(([k,n])=>{const x=document.createElement('button');x.className='btn';x.textContent=n;x.onclick=()=>{try{localStorage.setItem('lang',k)}catch(e){}if(L===null&&k=='fa'){o.remove();L=k}else location.reload()};o.append(x)});document.body.append(o)};
+ const pick=()=>{const o=document.createElement('div');o.translate=false;o.dataset.x=1;o.style.cssText='position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;flex-direction:column;justify-content:safe center;overflow:auto;gap:12px;padding:32px';
+  [['fa','فارسی'],['ku','کوردی'],['en','English'],['ar','العربية'],['ru','Русский'],['fr','Français'],['de','Deutsch'],['ja','日本語'],['zh','中文'],['it','Italiano']].forEach(([k,n])=>{const x=document.createElement('button');x.className='btn';x.textContent=n;x.onclick=()=>{try{localStorage.setItem('lang',k)}catch(e){}if(L===null&&k=='fa'){o.remove();L=k}else location.reload()};o.append(x)});document.body.append(o)};
  b.onclick=pick;document.body.append(b);if(!L)pick();
  if(!i)return;
- document.documentElement.lang=L;document.documentElement.dir=L=='en'?'ltr':'rtl';
+ document.documentElement.lang=L;document.documentElement.dir=['ku','ar'].includes(L)?'rtl':'ltr';
  const M=new Map(D.split('\n').map(r=>r.split('|')).map(r=>[r[0],r[i]]));
+ const X2=['ru','fr','de','ja','zh','it'].indexOf(L);if(X2>=0)D2.split('\n').forEach(r=>{const c=r.split('|');if(c[X2+1])M.set(c[0],c[X2+1])});
  const keys=[...M.keys()].filter(k=>k.length>7).sort((a,b)=>b.length-a.length);
  const re=new RegExp(keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
  const tr=s=>{const t=s.trim();return M.has(t)?s.replace(t,M.get(t)):s.replace(re,m=>M.get(m))};
@@ -995,6 +1032,58 @@ const go=()=>{
  new MutationObserver(ms=>ms.forEach(m=>m.type=='characterData'?walk(m.target):m.addedNodes.forEach(walk))).observe(document.body,{childList:true,subtree:true,characterData:true});
 };
 go();
+})();
+</script>
+<script>
+(function(){
+const PUB={"kty":"EC","crv":"P-256","x":"8QOsFm26F1ORUfgqvRJeq6om-iyNO3LwzDlvx0HEda4","y":"qbA7Rv4s8VizyE1NC9benLcTkBfZf5OVcCwXn6AxvgY"};
+const T={
+fa:['فعال‌سازی برنامه','برای استفاده از برنامه، شناسه‌ی دستگاه را برای سازنده بفرستید و کد فعال‌سازی را دریافت کنید.','شناسه‌ی دستگاه','کپی','کد فعال‌سازی را اینجا بچسبانید','فعال‌سازی','کد نادرست است','مدت این کد تمام شده است','کپی شد','فقط تا'],
+ku:['چالاککردنی بەرنامە','بۆ بەکارهێنانی بەرنامەکە، ناسنامەی ئامێرەکەت بنێرە بۆ دروستکەر و کۆدی چالاککردن وەربگرە.','ناسنامەی ئامێر','کۆپی','کۆدی چالاککردن لێرە دابنێ','چالاک بکە','کۆدەکە هەڵەیە','ماوەی ئەم کۆدە تەواو بووە','کۆپی کرا','تا'],
+en:['Activate the app','To use the app, send your device ID to the developer and get an activation code.','Device ID','Copy','Paste activation code here','Activate','Invalid code','This code has expired','Copied','Until'],
+ar:['تفعيل التطبيق','لاستخدام التطبيق، أرسل معرّف جهازك إلى المطوّر واحصل على رمز التفعيل.','معرّف الجهاز','نسخ','الصق رمز التفعيل هنا','تفعيل','الرمز غير صحيح','انتهت صلاحية الرمز','تم النسخ','حتى'],ru:['Активация приложения','Чтобы пользоваться приложением, отправьте ID устройства разработчику и получите код активации.','ID устройства','Копировать','Вставьте код активации здесь','Активировать','Неверный код','Срок действия кода истёк','Скопировано'],fr:['Activer l’application','Pour utiliser l’application, envoyez l’identifiant de votre appareil au développeur et recevez un code d’activation.','Identifiant de l’appareil','Copier','Collez le code d’activation ici','Activer','Code invalide','Ce code a expiré','Copié'],de:['App aktivieren','Um die App zu nutzen, senden Sie die Geräte-ID an den Entwickler und erhalten Sie einen Aktivierungscode.','Geräte-ID','Kopieren','Aktivierungscode hier einfügen','Aktivieren','Ungültiger Code','Dieser Code ist abgelaufen','Kopiert'],ja:['アプリの有効化','アプリを使うには、端末IDを開発者に送り、アクティベーションコードを受け取ってください。','端末ID','コピー','ここにコードを貼り付け','有効化','コードが正しくありません','このコードは期限切れです','コピーしました'],zh:['激活应用','要使用本应用，请把设备ID发给开发者并获取激活码。','设备ID','复制','在此粘贴激活码','激活','激活码无效','此激活码已过期','已复制'],it:['Attiva l’app','Per usare l’app, invia l’ID del dispositivo allo sviluppatore e ricevi un codice di attivazione.','ID dispositivo','Copia','Incolla qui il codice di attivazione','Attiva','Codice non valido','Questo codice è scaduto','Copiato']};
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
+let lg=ls('lang');if(!T[lg])lg='fa';const t=T[lg];
+const day=()=>Math.floor(Date.now()/864e5);
+const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const r=atob(s),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u};
+let id=ls('did');
+if(!id||!/^[A-Z0-9]{12}$/.test(id)){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(12));id='';for(const x of r)id+=A[x%A.length];ls('did',id)}
+const idv=id.match(/.{4}/g).join('-');
+async function check(code){
+ const m=String(code||'').replace(/\s+/g,'').match(/^(\d{1,6})\.([A-Za-z0-9_-]{80,100})$/);
+ if(!m)return 'bad';
+ try{
+  const k=await crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b64u(m[2]),new TextEncoder().encode('MCH1|'+id+'|'+m[1]));
+  if(!ok)return 'bad';
+  const e=+m[1];
+  if(e>0){const seen=+(ls('seen')||0),now=Math.max(day(),seen);ls('seen',String(now));if(now>e)return 'exp'}
+  return 'ok';
+ }catch(e){return 'bad'}
+}
+const g=document.createElement('div');g.id='gate';g.dataset.x=1;g.translate=false;
+const rtl=['fa','ku','ar'].includes(lg);
+g.style.cssText='position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--tx);overflow:auto;padding:24px 18px;padding-top:calc(24px + env(safe-area-inset-top));font-family:Tahoma,system-ui,sans-serif;direction:'+(rtl?'rtl':'ltr');
+const q=s=>g.querySelector(s);
+g.innerHTML='<div style="max-width:460px;margin:auto"><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;direction:ltr"></div>'+
+'<div style="text-align:center;font-size:44px">🔐</div><h2 style="text-align:center;margin:6px 0 10px">'+t[0]+'</h2>'+
+'<p style="text-align:center;color:var(--mu);font-size:14px;line-height:1.8">'+t[1]+'</p>'+
+'<div class="box"><label>'+t[2]+'</label><div style="display:flex;gap:8px;direction:ltr"><input id="gid" readonly style="font-size:18px;letter-spacing:1px;text-align:center" value="'+idv+'"><button id="gcp" class="btn" style="width:90px;margin:0">'+t[3]+'</button></div></div>'+
+'<div class="box"><label>'+t[4]+'</label><textarea id="gcd" rows="4" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:14px;direction:ltr;text-align:left"></textarea>'+
+'<div id="gms" style="color:#d33;min-height:22px;margin-top:6px;font-size:14px"></div><button id="gok" class="btn">'+t[5]+'</button></div></div>';
+const bar=g.firstChild.firstChild;
+[['fa','فارسی'],['ku','کوردی'],['ar','عربی'],['en','EN'],['ru','RU'],['fr','FR'],['de','DE'],['ja','日本語'],['zh','中文'],['it','IT']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='padding:7px 12px;border-radius:10px;border:1px solid var(--bd);background:'+(k==lg?'var(--ac)':'var(--card)')+';color:'+(k==lg?'#fff':'var(--tx)');b.onclick=()=>{ls('lang',k);location.reload()};bar.append(b)});
+function open_(){document.body.append(g);
+ q('#gcp').onclick=async()=>{try{await navigator.clipboard.writeText(id)}catch(e){const i=q('#gid');i.select();document.execCommand&&document.execCommand('copy')}q('#gms').style.color='#2a9d4b';q('#gms').textContent=t[8]};
+ q('#gok').onclick=async()=>{const c=q('#gcd').value,r=await check(c);const m=q('#gms');m.style.color='#d33';
+  if(r=='ok'){ls('act',c.replace(/\s+/g,''));g.remove()}else m.textContent=r=='exp'?t[7]:t[6]}}
+(async()=>{
+ if(!(window.crypto&&crypto.subtle)){open_();return}
+ const c=ls('act');
+ if(c){const r=await check(c);if(r=='ok')return;if(r=='exp')ls('act','')}
+ open_();
+ if(c&&!ls('act')){q('#gms').textContent=t[7]}
+})();
 })();
 </script>
 </body></html>
