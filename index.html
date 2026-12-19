@@ -1046,6 +1046,54 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 let lg=ls('lang');if(!T[lg])lg='fa';const t=T[lg];
 const day=()=>Math.floor(Date.now()/864e5);
 const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const r=atob(s),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u};
+/* ===== تماس با سازنده (شماره/ایمیل برای کاربر نمایش داده نمی‌شود) =====
+ مقادیر به‌صورت کدشده (base64 وارونه) ذخیره می‌شوند؛ خالی = آن دکمه نشان داده نمی‌شود */
+const CFG={wa:'zITM4gDO3kTM5gTO',tg:'',em:'=02bj5CbpFWbnB0MwcTN1ETayVmZ',wk:'',ek:''};/* wk = کلید CallMeBot (واتساپ) ، ek = کلید Web3Forms (ایمیل) ؛ کدشده */
+const dc=v=>{try{return v?atob(v.split('').reverse().join('')):''}catch(e){return ''}};
+const T2={fa:['ارسال به سازنده','واتساپ','تلگرام','ایمیل','درخواست فعال‌سازی — شناسه‌ی دستگاه'],
+ku:['ناردن بۆ دروستکەر','واتسئاپ','تێلێگرام','ئیمەیڵ','داواکاری چالاککردن — ناسنامەی ئامێر'],
+ar:['إرسال إلى المطوّر','واتساب','تيليجرام','البريد','طلب تفعيل — معرّف الجهاز'],
+en:['Send to developer','WhatsApp','Telegram','Email','Activation request — Device ID'],
+ru:['Отправить разработчику','WhatsApp','Telegram','Email','Запрос активации — ID устройства'],
+fr:['Envoyer au développeur','WhatsApp','Telegram','E-mail','Demande d’activation — ID appareil'],
+de:['An Entwickler senden','WhatsApp','Telegram','E-Mail','Aktivierungsanfrage — Geräte-ID'],
+ja:['開発者に送る','WhatsApp','Telegram','メール','アクティベーション依頼 — 端末ID'],
+zh:['发送给开发者','WhatsApp','Telegram','邮件','激活请求 — 设备ID'],
+it:['Invia allo sviluppatore','WhatsApp','Telegram','Email','Richiesta di attivazione — ID dispositivo']};
+const t2=T2[lg]||T2.fa;
+const sendTo=k=>{
+ const msg=t2[4]+': '+idv,e=encodeURIComponent(msg);let u='';
+ if(k=='wa'){const n=dc(CFG.wa).replace(/\D/g,'');if(n)u='https://wa.me/'+n+'?text='+e}
+ else if(k=='tg'){const x=dc(CFG.tg).replace(/^@/,'').trim();if(x){u=/^\+?\d+$/.test(x)?'https://t.me/+'+x.replace(/\D/g,''):'https://t.me/'+x+'?text='+e}}
+ else{const m=dc(CFG.em).trim();if(m)u='mailto:'+m+'?subject='+encodeURIComponent(t2[4])+'&body='+e}
+ if(!u)return;
+ try{if(/t\.me\/\+/.test(u))navigator.clipboard.writeText(msg)}catch(x){}
+ const w=window.open(u,'_blank');if(!w)location.href=u};
+const T3={fa:['شناسه‌ی دستگاه را اینجا بچسبانید','ارسال','ارسال شد ✓','ارسال نشد؛ اینترنت را بررسی کنید','شناسه معتبر نیست','کمی صبر کنید'],
+ku:['ناسنامەی ئامێر لێرە دابنێ','ناردن','نێردرا ✓','نەنێردرا؛ ئینتەرنێت بپشکنە','ناسنامەکە دروست نییە','کەمێک چاوەڕێ بکە'],
+ar:['الصق معرّف الجهاز هنا','إرسال','تم الإرسال ✓','فشل الإرسال؛ تحقق من الإنترنت','المعرّف غير صالح','انتظر قليلاً'],
+en:['Paste your device ID here','Send','Sent ✓','Failed; check your internet','Invalid ID','Please wait a moment'],
+ru:['Вставьте ID устройства здесь','Отправить','Отправлено ✓','Не удалось; проверьте интернет','Неверный ID','Подождите немного'],
+fr:['Collez l’ID de l’appareil ici','Envoyer','Envoyé ✓','Échec ; vérifiez Internet','ID invalide','Veuillez patienter'],
+de:['Geräte-ID hier einfügen','Senden','Gesendet ✓','Fehlgeschlagen; Internet prüfen','Ungültige ID','Bitte kurz warten'],
+ja:['端末IDをここに貼り付け','送信','送信しました ✓','送信失敗；通信を確認','IDが正しくありません','しばらくお待ちください'],
+zh:['在此粘贴设备ID','发送','已发送 ✓','发送失败；请检查网络','ID无效','请稍候'],
+it:['Incolla qui l’ID del dispositivo','Invia','Inviato ✓','Invio non riuscito; controlla Internet','ID non valido','Attendi un momento']};
+const t3=T3[lg]||T3.fa;
+const API=k=>k=='wa'?!!(CFG.wa&&CFG.wk):k=='em'?!!(CFG.ek||CFG.em):false;
+const getId=v=>{const m=String(v||'').toUpperCase().replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'').match(/([A-Z0-9]{4})[-\s]?([A-Z0-9]{4})[-\s]?([A-Z0-9]{4})/);return m?m[1]+'-'+m[2]+'-'+m[3]:''};
+let lastSend=0;
+async function sendApi(k,idx){
+ const msg=t2[4]+': '+idx;
+ if(k=='wa'){
+  await fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent('+'+dc(CFG.wa).replace(/\D/g,''))+'&text='+encodeURIComponent(msg)+'&apikey='+encodeURIComponent(dc(CFG.wk)),{mode:'no-cors'});
+  return true}
+ if(CFG.ek){const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:dc(CFG.ek),subject:t2[4],from_name:'Multipurpose Box',message:msg})});
+  const j=await r.json();return !!(j&&j.success)}
+ const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(dc(CFG.em)),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:t2[4],message:msg,_captcha:'false'})});
+ const j=await r.json();return !!(r.ok&&j&&(j.success===true||j.success==='true'))}
+const contactBox=()=>{const L=[['wa','🟢 '+t2[1]],['em','✉️ '+t2[3]]].filter(a=>API(a[0]));
+ return L.map(a=>'<div class="box"><label>'+a[1]+'</label><div style="display:flex;gap:8px;direction:ltr"><input class="gin" data-k="'+a[0]+'" placeholder="'+t3[0]+'" style="text-align:center;letter-spacing:1px;font-size:16px"><button class="btn gsend2" data-k="'+a[0]+'" style="width:90px;margin:0">'+t3[1]+'</button></div><div class="gst" data-k="'+a[0]+'" style="min-height:22px;margin-top:6px;font-size:14px"></div></div>').join('')};
 let id=ls('did');
 if(!id||!/^[A-Z0-9]{12}$/.test(id)){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(12));id='';for(const x of r)id+=A[x%A.length];ls('did',id)}
 const idv=id.match(/.{4}/g).join('-');
@@ -1069,7 +1117,7 @@ const q=s=>g.querySelector(s);
 g.innerHTML='<div style="max-width:460px;margin:auto"><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;direction:ltr"></div>'+
 '<div style="text-align:center;font-size:44px">🔐</div><h2 style="text-align:center;margin:6px 0 10px">'+t[0]+'</h2>'+
 '<p style="text-align:center;color:var(--mu);font-size:14px;line-height:1.8">'+t[1]+'</p>'+
-'<div class="box"><label>'+t[2]+'</label><div style="display:flex;gap:8px;direction:ltr"><input id="gid" readonly style="font-size:18px;letter-spacing:1px;text-align:center" value="'+idv+'"><button id="gcp" class="btn" style="width:90px;margin:0">'+t[3]+'</button><button id="gsh" class="btn" style="width:56px;margin:0">📤</button></div></div>'+
+'<div class="box"><label>'+t[2]+'</label><div style="display:flex;gap:8px;direction:ltr"><input id="gid" readonly style="font-size:18px;letter-spacing:1px;text-align:center" value="'+idv+'"><button id="gcp" class="btn" style="width:90px;margin:0">'+t[3]+'</button><button id="gsh" class="btn" style="width:56px;margin:0">📤</button></div></div>'+contactBox()+
 '<div class="box"><label>'+t[4]+'</label><textarea id="gcd" rows="4" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:14px;direction:ltr;text-align:left"></textarea>'+
 '<div id="gms" style="color:#d33;min-height:22px;margin-top:6px;font-size:14px"></div><button id="gok" class="btn">'+t[5]+'</button></div></div>';
 const bar=g.firstChild.firstChild;
@@ -1077,6 +1125,14 @@ const bar=g.firstChild.firstChild;
 function open_(){document.body.append(g);
  q('#gcp').onclick=async()=>{try{await navigator.clipboard.writeText(id)}catch(e){const i=q('#gid');i.select();document.execCommand&&document.execCommand('copy')}q('#gms').style.color='#2a9d4b';q('#gms').textContent=t[8]};
  q('#gsh').onclick=async()=>{const tx='ID: '+idv;try{if(navigator.share){await navigator.share({text:tx});return}}catch(e){if(e&&e.name=='AbortError')return}try{await navigator.clipboard.writeText(tx)}catch(e){}q('#gms').style.color='#2a9d4b';q('#gms').textContent=t[8]};
+  g.querySelectorAll('.gsend2').forEach(b=>b.onclick=async()=>{
+   const k=b.dataset.k,inp=g.querySelector('.gin[data-k="'+k+'"]'),st=g.querySelector('.gst[data-k="'+k+'"]'),idx=getId(inp.value);
+   const say=(x,ok)=>{st.style.color=ok?'#2a9d4b':'#d33';st.textContent=x};
+   if(idx!==idv){say(t3[4]);return}
+   if(Date.now()-lastSend<30000){say(t3[5]);return}
+   b.disabled=true;
+   try{const ok=await sendApi(k,idx);if(ok){lastSend=Date.now();say(t3[2],1);inp.value=''}else say(t3[3])}catch(e){say(t3[3])}
+   b.disabled=false});
   q('#gok').onclick=async()=>{const c=q('#gcd').value,r=await check(c);const m=q('#gms');m.style.color='#d33';
   if(r=='ok'){ls('act',norm(c));g.remove()}else m.textContent=r=='exp'?t[7]:t[6]}}
 (async()=>{
