@@ -1048,7 +1048,7 @@ const day=()=>Math.floor(Date.now()/864e5);
 const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const r=atob(s),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u};
 /* ===== تماس با سازنده (شماره/ایمیل برای کاربر نمایش داده نمی‌شود) =====
  مقادیر به‌صورت کدشده (base64 وارونه) ذخیره می‌شوند؛ خالی = آن دکمه نشان داده نمی‌شود */
-const CFG={wa:'zITM4gDO3kTM5gTO',tg:'',em:'=02bj5CbpFWbnB0MwcTN1ETayVmZ',wk:'',ek:''};/* wk = کلید CallMeBot (واتساپ) ، ek = کلید Web3Forms (ایمیل) ؛ کدشده */
+const CFG={wa:'zITM4gDO3kTM5gTO',tg:'',em:'=02bj5CbpFWbnB0MwcTN1ETayVmZ',wk:'',ek:'4UDOzgzMxEDZwgDMtYGZzEWL0ADM00SY3Q2YtMGMlJGOiFjM'};/* wk = کلید CallMeBot (واتساپ) ، ek = کلید Web3Forms (ایمیل) ؛ کدشده */
 const dc=v=>{try{return v?atob(v.split('').reverse().join('')):''}catch(e){return ''}};
 const T2={fa:['ارسال به سازنده','واتساپ','تلگرام','ایمیل','درخواست فعال‌سازی — شناسه‌ی دستگاه'],
 ku:['ناردن بۆ دروستکەر','واتسئاپ','تێلێگرام','ئیمەیڵ','داواکاری چالاککردن — ناسنامەی ئامێر'],
@@ -1088,10 +1088,12 @@ async function sendApi(k,idx){
  if(k=='wa'){
   await fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent('+'+dc(CFG.wa).replace(/\D/g,''))+'&text='+encodeURIComponent(msg)+'&apikey='+encodeURIComponent(dc(CFG.wk)),{mode:'no-cors'});
   return true}
- if(CFG.ek){const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:dc(CFG.ek),subject:t2[4],from_name:'Multipurpose Box',message:msg})});
-  const j=await r.json();return !!(j&&j.success)}
+ if(CFG.ek){const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:dc(CFG.ek),subject:t2[4],name:'Multipurpose Box',email:'noreply@multibox.app',from_name:'Multipurpose Box',message:msg})});
+  const j=await r.json();if(j&&j.success)return true;throw new Error('HTTP '+r.status+(j&&j.message?' – '+String(j.message).slice(0,90):''))}
  const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(dc(CFG.em)),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:t2[4],message:msg,_captcha:'false'})});
- const j=await r.json();return !!(r.ok&&j&&(j.success===true||j.success==='true'))}
+ let j={};try{j=await r.json()}catch(e){}
+ if(r.ok&&j&&(j.success===true||j.success==='true'))return true;
+ throw new Error('HTTP '+r.status+(j&&j.message?' – '+String(j.message).slice(0,90):''))}
 const contactBox=()=>{const L=[['wa','🟢 '+t2[1]],['em','✉️ '+t2[3]]].filter(a=>API(a[0]));
  return L.map(a=>'<div class="box"><label>'+a[1]+'</label><div style="display:flex;gap:8px;direction:ltr"><input class="gin" data-k="'+a[0]+'" placeholder="'+t3[0]+'" style="text-align:center;letter-spacing:1px;font-size:16px"><button class="btn gsend2" data-k="'+a[0]+'" style="width:90px;margin:0">'+t3[1]+'</button></div><div class="gst" data-k="'+a[0]+'" style="min-height:22px;margin-top:6px;font-size:14px"></div></div>').join('')};
 let id=ls('did');
@@ -1131,7 +1133,7 @@ function open_(){document.body.append(g);
    if(idx!==idv){say(t3[4]);return}
    if(Date.now()-lastSend<30000){say(t3[5]);return}
    b.disabled=true;
-   try{const ok=await sendApi(k,idx);if(ok){lastSend=Date.now();say(t3[2],1);inp.value=''}else say(t3[3])}catch(e){say(t3[3])}
+   try{const ok=await sendApi(k,idx);if(ok){lastSend=Date.now();say(t3[2],1);inp.value=''}else say(t3[3])}catch(e){say(t3[3]+(e&&e.message?' ('+e.message+')':''))}
    b.disabled=false});
   q('#gok').onclick=async()=>{const c=q('#gcd').value,r=await check(c);const m=q('#gms');m.style.color='#d33';
   if(r=='ok'){ls('act',norm(c));g.remove()}else m.textContent=r=='exp'?t[7]:t[6]}}
