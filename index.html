@@ -123,8 +123,36 @@ function fsvg(n,a0,ch){
   const lb=(p,x)=>`<text x="${p[0]}" y="${p[1]+5}" fill="#4a22c9" stroke="#fff" stroke-width="3" paint-order="stroke" font-size="15" font-weight="bold" text-anchor="middle">${x}</text>`;
   return `<svg viewBox="0 0 200 192" style="width:100%;max-width:360px;display:block;margin:0 auto 8px;direction:ltr"><defs><linearGradient id="f3s" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="194" y2="0"><stop offset="0" stop-color="#6b4500"/><stop offset=".35" stop-color="#f0c040"/><stop offset=".7" stop-color="#a97612"/><stop offset="1" stop-color="#5a3a00"/></linearGradient><linearGradient id="f3t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9a52a"/><stop offset=".4" stop-color="#fff1a8"/><stop offset="1" stop-color="#d09a22"/></linearGradient><clipPath id="f3c">${el(44,71,'#000')}</clipPath><mask id="f3m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="240" height="220"><rect x="-20" y="-20" width="240" height="220" fill="#fff"/><g clip-path="url(#f3c)">${el(44,71+T+7,'#000')}</g></mask></defs><g transform="translate(0 6) rotate(-18 100 82)"><g mask="url(#f3m)">${body}${el(94,78,'url(#f3t)',100,'stroke="#fff6c8" stroke-width="1.2"')}${lip}${el(54,71,'url(#f3t)',100,'stroke="#fff6c8" stroke-width="1"')}${el(44,71,'#7a5200',100,'stroke="#fff6c8" stroke-width="1.2"')}</g>${el(73,78,'none',100,'stroke="#6b4500" stroke-width=".8" stroke-dasharray="5 3"')}${h}<g fill="none" stroke="#4a22c9" stroke-linecap="round"><path stroke-width="1.2" d="M${p1}L100 78L${p2}M${q1}A32 ${32*k} 0 ${n<2?1:0} 0 ${q2}"/><path stroke="#e00000" stroke-width="2.8" d="M${p1}L${p2}"/></g>${lb(m,'C').replace('#4a22c9','#e00000')}${lb(t,'θ')}</g><text x="100" y="186" text-anchor="middle" font-size="15" font-weight="bold" fill="#e00000">C = ${ch.toFixed(2)} mm</text></svg>`;
 }
+/* ===== پیدا کردن قطر دایره سوراخ‌ها (PCD) از روی سایز سوراخ ===== */
+function pcdFind(m){
+ const L={fa:['پیدا کردن قطر نامشخص (PCD)','تعداد سوراخ','قطر هر سوراخ (mm)','چطور اندازه گرفتی؟','لبه‌ی داخلی تا لبه‌ی داخلی','لبه‌ی بیرونی تا لبه‌ی بیرونی','مرکز تا مرکز','بین کدام دو سوراخ؟','دو سوراخ کنار هم','دورترین دو سوراخ (دقیق‌تر)','عدد اندازه‌گیری‌شده (mm)','محاسبه قطر','قطر دایره سوراخ‌ها','فاصله مرکز تا مرکز','عددها را درست وارد کن (فاصله باید با قطر سوراخ جور باشد)'],
+ en:['Find unknown bolt circle (PCD)','Number of holes','Hole diameter (mm)','How did you measure?','Inner edge to inner edge','Outer edge to outer edge','Centre to centre','Between which holes?','Two neighbouring holes','Farthest two holes (more accurate)','Measured value (mm)','Calculate diameter','Bolt circle diameter','Centre distance','Check the values'],
+ ku:['دۆزینەوەی تیرەی نەزانراو (PCD)','ژمارەی کون','تیرەی هەر کونێک (mm)','چۆنت پێوا؟','لێواری ناوەوە بۆ ناوەوە','لێواری دەرەوە بۆ دەرەوە','ناوەند بۆ ناوەند','لە نێوان کام دوو کون؟','دوو کونی تەنیشت یەک','دوورترین دوو کون (وردتر)','ژمارەی پێوراو (mm)','ژمێریاری تیرە','تیرەی بازنەی کونەکان','دووری ناوەندەکان','ژمارەکان بە دروستی بنووسە'],
+ ar:['إيجاد قطر دائرة الثقوب المجهول','عدد الثقوب','قطر الثقب (mm)','كيف قست؟','من الحافة الداخلية إلى الداخلية','من الحافة الخارجية إلى الخارجية','من المركز إلى المركز','بين أي ثقبين؟','ثقبان متجاوران','أبعد ثقبين (أدق)','القيمة المقاسة (mm)','احسب القطر','قطر دائرة الثقوب','المسافة بين المركزين','تحقق من القيم'],
+ tr:['Bilinmeyen delik dairesi çapını bul (PCD)','Delik sayısı','Delik çapı (mm)','Nasıl ölçtün?','İç kenardan iç kenara','Dış kenardan dış kenara','Merkezden merkeze','Hangi iki delik?','Yan yana iki delik','En uzak iki delik (daha hassas)','Ölçülen değer (mm)','Çapı hesapla','Delik dairesi çapı','Merkez mesafesi','Değerleri kontrol et'],
+ ru:['Найти неизвестный диаметр (PCD)','Число отверстий','Диаметр отверстия (mm)','Как измерено?','Между внутренними краями','Между внешними краями','Между центрами','Какие отверстия?','Два соседних','Два самых дальних (точнее)','Измерено (mm)','Рассчитать','Диаметр окружности отверстий','Расстояние между центрами','Проверьте значения'],
+ fr:['Trouver le diamètre de perçage (PCD)','Nombre de trous','Diamètre du trou (mm)','Type de mesure','Bord intérieur à bord intérieur','Bord extérieur à bord extérieur','Centre à centre','Quels trous ?','Deux trous voisins','Les deux plus éloignés (plus précis)','Valeur mesurée (mm)','Calculer','Diamètre du cercle de perçage','Entraxe','Vérifiez les valeurs'],
+ de:['Unbekannten Lochkreis finden','Anzahl Löcher','Lochdurchmesser (mm)','Wie gemessen?','Innenkante zu Innenkante','Außenkante zu Außenkante','Mitte zu Mitte','Welche Löcher?','Zwei benachbarte','Die zwei entferntesten (genauer)','Messwert (mm)','Berechnen','Lochkreisdurchmesser','Mittenabstand','Werte prüfen'],
+ ja:['不明なPCDを求める','穴の数','穴径 (mm)','測り方','内側の縁どうし','外側の縁どうし','中心間','どの穴の間？','隣り合う2穴','最も離れた2穴（高精度）','測定値 (mm)','計算','PCD','中心間距離','値を確認してください'],
+ zh:['求未知孔位圆直径 (PCD)','孔数','孔径 (mm)','测量方式','内边到内边','外边到外边','中心到中心','哪两个孔？','相邻两孔','最远两孔（更精确）','测量值 (mm)','计算','孔位圆直径','中心距','请检查数值'],
+ it:['Trova il diametro dei fori (PCD)','Numero di fori','Diametro foro (mm)','Come hai misurato?','Bordo interno – bordo interno','Bordo esterno – bordo esterno','Centro – centro','Quali fori?','Due fori vicini','I due più lontani (più preciso)','Valore misurato (mm)','Calcola','Diametro cerchio fori','Interasse','Controlla i valori']};
+ let lg;try{lg=localStorage.getItem('lang')}catch(e){}const t=L[lg]||L.fa;
+ const inp=(id,v)=>'<input id="'+id+'" type="number" step="any" inputmode="decimal" value="'+v+'">';
+ m.insertAdjacentHTML('beforeend','<details class="box" id="pf"><summary style="cursor:pointer"><b>🔍 '+t[0]+'</b></summary><label>'+t[1]+'</label>'+inp('pfn',5)+'<label>'+t[2]+'</label>'+inp('pfd','')+'<label>'+t[3]+'</label><select id="pft"><option value="i">'+t[4]+'</option><option value="o">'+t[5]+'</option><option value="c">'+t[6]+'</option></select><label>'+t[7]+'</label><select id="pfk"><option value="a">'+t[8]+'</option><option value="f">'+t[9]+'</option></select><label>'+t[10]+'</label>'+inp('pfx','')+'<button class="btn" id="pfgo">'+t[11]+'</button><div id="pfo" style="text-align:center;margin-top:8px"></div></details>');
+ $('#pfgo').onclick=()=>{
+  const n=Math.round(+$('#pfn').value),d=+$('#pfd').value,x=+$('#pfx').value,ty=$('#pft').value,o=$('#pfo');
+  const c=ty=='i'?x+d:ty=='o'?x-d:x,k=$('#pfk').value=='f'?Math.floor(n/2):1,D=c/Math.sin(k*Math.PI/n);
+  if(!(n>=2&&n<=72&&x>0&&(ty=='c'||d>0)&&c>0&&D*Math.sin(Math.PI/n)>=d)){o.textContent=t[14];return}
+  const R=70,r=Math.max(2,Math.min(R*d/D,R*Math.sin(Math.PI/n)*.9))||5,P=i=>{const a=(i*360/n-90)*Math.PI/180;return[100+R*Math.cos(a),100+R*Math.sin(a)]},A=P(0),B=P(k),u=[(B[0]-A[0]),(B[1]-A[1])],l=Math.hypot(u[0],u[1]),s=ty=='i'?r:ty=='o'?-r:0,p=[A[0]+u[0]/l*s,A[1]+u[1]/l*s],q=[B[0]-u[0]/l*s,B[1]-u[1]/l*s];
+  let g='<circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="100" cy="100" r="'+R+'" fill="none" stroke="#6c4cf1" stroke-dasharray="6 3 2 3"/>';
+  for(let i=0;i<n;i++){const h=P(i);g+='<circle cx="'+h[0]+'" cy="'+h[1]+'" r="'+r+'" fill="none" stroke="currentColor" stroke-width="1.5"/>'}
+  g+='<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#e5484d" stroke-width="2.5"/>';
+  o.innerHTML='<svg viewBox="0 0 200 200" width="220" height="220" style="max-width:100%">'+g+'</svg><p>'+t[12]+' (Ø P.C.D):<br><b style="color:var(--ac);font-size:28px" dir="ltr">'+D.toFixed(2)+' mm</b></p><p>'+t[13]+': <b dir="ltr">'+c.toFixed(2)+' mm</b></p><p dir="ltr" style="font-family:monospace">D = '+c.toFixed(2)+' ÷ sin('+(k*180/n).toFixed(2)+'°)</p>';
+ };
+}
 function flange(m){
   m.innerHTML=T.flange.i.replace('<img','<img class="lg"')+'<div class="box"><label>تعداد سوراخ</label><input id="n" type="number" value="6"><label>مقدار وارد‌شده</label><select id="k"><option value="d">قطر دایره سوراخ‌ها (PCD)</option><option value="r">شعاع دایره سوراخ‌ها</option></select><input id="v" type="number" step="any" style="margin-top:6px"><label>زاویه شروع (درجه)</label><input id="a" type="number" step="any" value="0"><button class="btn" id="go">محاسبه</button></div><div class="box" id="o">نتیجه اینجا نمایش داده می‌شود</div>';
+  pcdFind(m);
   $('#go').onclick=()=>{
     const n=Math.round(+$('#n').value),v=+$('#v').value,a0=+$('#a').value||0;
     if(!(n>=2&&v>0)){$('#o').textContent='تعداد سوراخ (حداقل ۲) و مقدار را درست وارد کنید';return}
@@ -1989,7 +2017,24 @@ function open_(){document.body.append(g);
   q('#gok').onclick=async()=>{const c=q('#gcd').value,r=await check(c);const m=q('#gms');m.style.color='#d33';
   if(r=='ok'){ls('act',norm(c));g.remove()}else m.textContent=r=='exp'?t[7]:t[6]}}
 const watch=async()=>{const a=ls('act');if(a&&!g.isConnected&&await check(a)=='exp')location.reload()};
-setInterval(watch,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)watch()});
+setInterval(watch,30000);
+/* ===== زمان باقی‌مانده‌ی اعتبار در نوار بالا ===== */
+const LEFT={fa:['روز مانده','ساعت مانده','امروز آخرین روز'],ku:['ڕۆژ ماوە','کاتژمێر ماوە','ئەمڕۆ دوا ڕۆژە'],ar:['يوم متبقٍ','ساعة متبقية','اليوم الأخير'],en:['days left','hours left','Last day'],tr:['gün kaldı','saat kaldı','Son gün'],ru:['дн. осталось','ч. осталось','Последний день'],fr:['jours restants','h restantes','Dernier jour'],de:['Tage übrig','Std. übrig','Letzter Tag'],ja:['日残り','時間残り','本日まで'],zh:['天剩余','小时剩余','今天到期'],it:['giorni rimasti','ore rimaste','Ultimo giorno']};
+/* [سال, ماه, روز, واژه‌ی «و», «مانده»] */
+const UN={fa:['سال','ماه','روز',' و ',' مانده'],ku:['ساڵ','مانگ','ڕۆژ',' و ',' ماوە'],ar:['سنة','شهر','يوم',' و ',' متبقٍ'],en:['y','mo','d',' ',' left'],tr:['yıl','ay','gün',' ',' kaldı'],ru:['г.','мес.','дн.',' ',' осталось'],fr:['an(s)','mois','j',' ',' restants'],de:['J.','Mon.','Tg.',' ',' übrig'],ja:['年','か月','日',' ',' 残り'],zh:['年','个月','天',' ',' 剩余'],it:['anni','mesi','giorni',' ',' rimasti']};
+const span=d=>{const u=UN[lg]||UN.en,y=Math.floor(d/365),r=d-y*365,mo=Math.min(11,Math.floor(r/30)),dd=r-mo*30;
+ return[[y,u[0]],[mo,u[1]],[dd,u[2]]].filter(p=>p[0]>0).map(p=>p[0]+' '+p[1]).join(u[3])+u[4]};
+const badge=document.createElement('span');badge.id='left';badge.dataset.x=1;badge.translate=false;badge.hidden=true;
+badge.style.cssText='margin-inline-start:auto;background:rgba(255,255,255,.22);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;text-align:center';
+document.querySelector('header').append(badge);
+const showLeft=async()=>{const a=ls('act'),m=a&&norm(a),e=m?+m.split('.')[0]:0;
+ if(!e||await check(a)!='ok'){badge.hidden=true;return}
+ const w=LEFT[lg]||LEFT.en;let x;
+ if(e>=100000){const ms=e*36e5-Math.max(Date.now(),+(ls('seenT')||0));x=ms<=25*36e5?Math.max(1,Math.floor(ms/36e5))+' '+w[1]:span(Math.ceil((ms-36e5)/864e5))}
+ else{const d=e-Math.max(day(),+(ls('seen')||0));x=d>0?span(d):w[2]}
+ badge.textContent='⏳ '+x;badge.hidden=false};
+showLeft();setInterval(showLeft,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)showLeft()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)watch()});
 (async()=>{
  if(!(window.crypto&&crypto.subtle)){open_();return}
  const c=ls('act');
