@@ -476,37 +476,65 @@ function wTop(B){const t=[[B[0].z,B[0].d/2]];for(let i=1;i<B.length;i++){const a
   for(let k=1;k<=18;k++){const q=s+w*k/18;t.push([oz+A.A*Math.cos(q),or+A.A*Math.sin(q)])}t[t.length-1]=[b.z,b.d/2];continue}}
  t.push([b.z,b.d/2])}return t}
 function wR(t,z){let r=-1;for(let i=1;i<t.length;i++){const a=t[i-1],b=t[i];if(z>=a[0]-1e-9&&z<=b[0]+1e-9)r=Math.max(r,b[0]==a[0]?Math.max(a[1],b[1]):a[1]+(b[1]-a[1])*(z-a[0])/(b[0]-a[0]))}return r}
-function wModel(S){const F=S.f,e=[],dl=x=>x.t=='ch'?(x.up?2:-2)*x.c:x.t=='r'?(x.up?2:-2)*x.R:0,ab=[];
+function wModel(S){const F=S.f,e=[],dl=x=>x.t=='tp'?x.pts[x.pts.length-1].d-x.from:x.t=='ch'?(x.up?2:-2)*x.c:x.t=='r'?(x.up?2:-2)*x.R:0,ab=[];
  F.forEach((x,i)=>{if(x.t=='g')return;
   if(x.t=='p'){const c1=+x.c1||0,c2=+x.c2||0,r1=+x.r1||0,r2=+x.r2||0,k='عنصر '+(i+1)+': ',
    dd=y=>y?(y.t=='p'||y.t=='c'||y.t=='th'?y.d:y.t=='t'?y.d2:undefined):undefined,nd=dd(F.slice(i+1).find(y=>y.t!='g')),pv=dd(F.slice(0,i).reverse().find(y=>y.t!='g')),
    cvz=(R,dR)=>Math.sqrt(Math.max(0,2*R*dR-dR*dR)),
    dR1=pv!==undefined&&x.d<pv-1e-9?(pv-x.d)/2:0,dR2=nd!==undefined&&nd>x.d+1e-9?(nd-x.d)/2:0,
-   z1=r1>0&&dR1>0&&r1>=dR1-1e-6?cvz(r1,dR1):0,z2=r2>0&&dR2>0&&r2>=dR2-1e-6?cvz(r2,dR2):0,s1=c1||z1||r1,s2=c2||z2||r2;
+   z1=r1>0&&dR1>0&&r1>=dR1-1e-6?cvz(r1,dR1):0,z2=r2>0&&dR2>0&&r2>=dR2-1e-6?cvz(r2,dR2):0,a1=+x.a1||0,a2=+x.a2||0,
+    dR0=pv!==undefined&&x.d>pv+1e-9?(x.d-pv)/2:0,z0u=r1>0&&!a1&&dR0>0&&r1>dR0+1e-6?cvz(r1,dR0):0,
+    tp=(a,R,dA,dB,side,fit)=>{if(!a)return null;const nm=k+'زاویه‌ی '+side+': ';if(!(a>0&&a<=90)){e.push(nm+'باید بین ۰ و ۹۰ درجه باشد');return null}
+     if(dA===undefined||dB===undefined||Math.abs(dA-dB)<1e-9){e.push(nm+'فقط وقتی ممکن است که قطر پله‌ی کنارش وجود داشته باشد و فرق کند');return null}
+     const dr=Math.abs(dB-dA)/2;
+     if(fit!==undefined&&!(R>0)){if(!(fit>0)||fit<(R>0?R:0)-1e-9){e.push(nm+'طول پله برای این رادیوس کم است');return null}
+      let lo=0,hi=Math.PI/2;for(let n=0;n<60;n++){const m=(lo+hi)/2;if(dr/Math.tan(m)+(R>0?R*Math.tan(m/2):0)>fit)lo=m;else hi=m}a=hi*180/Math.PI}
+     const q=a*Math.PI/180,T=R>0?R*Math.tan(q/2):0,Lc=a>=90?0:dr/Math.tan(q),sn=T*Math.sin(q),cs=T*Math.cos(q);
+     if(sn>dr+1e-9){e.push(nm+'رادیوس برای این زاویه و اختلاف قطر بزرگ است');return null}
+     const pts=dB>dA?[{dz:T+cs,d:dA+2*sn,r:R>0?-R:0},{dz:Lc-cs,d:dB,r:0}]:[{dz:Lc-cs,d:dB+2*sn,r:0},{dz:T+cs,d:dB,r:R>0?-R:0}];
+     return{t:'tp',inn:R>0?Lc+T:fit!==undefined?fit:dB>dA?0:Lc+T,from:dA,pts:R>0?pts:[{dz:Lc,d:dB,r:0}],len:Lc+T,a,R,_i:i}},
+    t2=tp(a2,r2,x.d,nd,'انتها'),t1=tp(a1,r1,pv,x.d,'ابتدا',x.P>0?undefined:x.l-(t2?t2.inn:c2||r2||0)),
+    flip=(v,q)=>{if(+v&&q)q.pts.forEach(p=>p.r=-p.r)},_f=(flip(x.v1,t1),flip(x.v2,t2)),nx=F.slice(i+1).find(y=>y.t!='g'),
+    rq=(R,sh,A,B,side)=>{if(!(R>0))return null;const out=(from,len,pts)=>({t:'tp',from,pts,inn:len,len,a:0,R,_i:i});
+     if(A===undefined){const m=Math.min(R,B/2);return out(B-2*m,m,[{dz:m,d:B,r:R}])}
+     if(B===undefined){const m=Math.min(R,A/2);return out(A,m,[{dz:m,d:A-2*m,r:R}])}
+     const h=Math.abs(B-A)/2;if(h<1e-9){e.push(k+'رادیوس '+side+' فقط بین دو قطر متفاوت ممکن است');return null}
+     const m=Math.min(R,h),z=R>=h?Math.sqrt(2*R*h-h*h):R,up=B>A;
+     return out(A,z,+sh?(up?[{dz:0,d:B-2*m,r:0},{dz:z,d:B,r:R}]:[{dz:z,d:A-2*m,r:R},{dz:0,d:B,r:0}])
+                     :(up?[{dz:z,d:A+2*m,r:-R},{dz:0,d:B,r:0}]:[{dz:0,d:B+2*m,r:0},{dz:z,d:B,r:-R}]))},
+    q1=a1?null:rq(r1,x.k1,pv,x.d,'ابتدا'),q2=a2?null:rq(r2,x.k2,x.d,nd,'انتها'),
+    s1=t1?t1.inn:c1||(q1?q1.len:0),s2=t2?t2.inn:c2||(q2?q2.len:0);
+    if((q1&&c1)||(q2&&c2))e.push(k+'برای هر گوشه یا پخ بده یا رادیوس، نه هر دو');
+    if(q2&&nx&&(+nx.a1||+nx.r1||+nx.c1))e.push(k+'این گوشه دو بار تعریف شده؛ رادیوس انتهای این پله یا ابتدای پله‌ی بعد، فقط یکی');
+    if((a1&&c1)||(a2&&c2))e.push(k+'برای هر گوشه یا پخ بده یا زاویه، نه هر دو');
+    if(a2&&nx&&(+nx.a1||+nx.r1||+nx.c1))e.push(k+'این پله‌گی دو بار تعریف شده؛ انتهای این پله یا ابتدای پله‌ی بعد، فقط یکی');
    if(!(x.l>0&&x.d>0))e.push(k+'طول و قطر پله باید بزرگ‌تر از صفر باشند');
-   else if(s1+s2>=x.l-1e-9)e.push(k+'مجموع پخ‌ها و رادیوس‌ها باید از طول پله کمتر باشد');
+   else if(t1&&!(x.P>0)?s1+s2>x.l+1e-9:s1+s2>=x.l-1e-9)e.push(k+'مجموع پخ‌ها و رادیوس‌ها باید از طول پله کمتر باشد');
    if((c1&&r1)||(c2&&r2))e.push(k+'برای هر گوشه یا پخ بده یا رادیوس، نه هر دو');
    if(c2>0&&nd!==undefined&&nd>=x.d-1e-9)e.push(k+'پخ انتهای پله فقط وقتی ممکن است که پله‌ی بعدی کوچک‌تر باشد');
-   if(c1>0)ab.push({t:'ch',c:c1,up:1,_i:i,_s:x.d-2*c1});
-   if(r1>0){if(pv===undefined||x.d>pv+1e-9)ab.push({t:'r',R:r1,up:1,cv:1,_i:i,_s:x.d-2*r1});else if(x.d<pv-1e-9)ab.push(z1?{t:'r',R:r1,up:0,cv:0,_i:i,_dz:z1,_dd:-2*dR1}:{t:'r',R:r1,up:0,cv:0,_i:i,_s:x.d+2*r1});else e.push(k+'رادیوس ابتدا فقط وقتی ممکن است که قطر پله با پله‌ی قبل فرق داشته باشد')}
-   ab.push(x.P>0?{t:'th',d:x.d,P:x.P,l:x.l-s1-s2,_i:i}:{t:'c',d:x.d,l:x.l-s1-s2,_i:i});
-   if(c2>0)ab.push({t:'ch',c:c2,up:0,_i:i});
-   if(r2>0){if(nd===undefined||nd<x.d-1e-9){if(nd!==undefined&&nd>x.d-2*r2+1e-6)e.push(k+'رادیوس انتها از اختلاف قطر با پله‌ی بعدی بزرگ‌تر است');ab.push({t:'r',R:r2,up:0,cv:1,_i:i})}
-    else if(nd>x.d+1e-9)ab.push(z2?{t:'r',R:r2,up:1,cv:0,_i:i,_dz:z2,_dd:2*dR2}:{t:'r',R:r2,up:1,cv:0,_i:i});
-    else e.push(k+'رادیوس انتها فقط وقتی ممکن است که قطر پله‌ی بعدی فرق داشته باشد')}}
-  else ab.push({...x,_i:i})});
+   if(t1&&(x.P>0))ab.push(t1);
+    if(c1>0&&!a1)ab.push({t:'ch',c:c1,up:1,_i:i,_s:x.d-2*c1});
+   if(q1)ab.push(q1);
+   if(t1&&!(x.P>0)){const lc=x.l-s1-s2;if(lc>1e-9)ab.push({t:'c',d:pv,l:lc,_i:i,q:1});ab.push(t1,{t:'mk',d:x.d,_i:i})}
+    else ab.push(x.P>0?{t:'th',d:x.d,P:x.P,l:x.l-s1-s2,_i:i}:{t:'c',d:x.d,l:x.l-s1-s2,_i:i});
+   if(t2)ab.push(t2);
+    if(c2>0&&!a2)ab.push({t:'ch',c:c2,up:0,_i:i});
+   if(q2)ab.push(q2);}
+   else ab.push({...x,_i:i})});
  const fi=ab.findIndex(x=>'c th t'.split(' ').includes(x.t));let d0=S.D;
  if(fi>=0){d0=ab[fi].t=='t'?ab[fi].d1:ab[fi].d;for(let i=0;i<fi;i++)d0-=dl(ab[i])}
- let cur=d0,z=0;const B=[{z:0,d:d0,r:0}],th=[],rg=[],gr=[],chs=[],rads=[],steps=[],st=d=>{if(Math.abs(cur-d)>1e-6){B.push({z,d,r:0});cur=d}},pos=(...a)=>a.every(x=>x>0);
+ let cur=d0,z=0;const B=[{z:0,d:d0,r:0}],th=[],rg=[],gr=[],chs=[],rads=[],angs=[],marks=[],steps=[],st=d=>{if(Math.abs(cur-d)>1e-6){B.push({z,d,r:0});cur=d}},pos=(...a)=>a.every(x=>x>0);
  ab.forEach(x=>{const k='عنصر '+(x._i+1)+': ',z0=z;
-  if(x.t=='c'||x.t=='th'){if(!pos(x.d,x.l)||(x.t=='th'&&!pos(x.P)))e.push(k+'اعداد باید بزرگ‌تر از صفر باشند');st(x.d);z+=x.l;B.push({z,d:cur,r:0});if(x.t=='th')th.push({z0,z1:z,d:x.d,P:x.P});else steps.push({i:x._i,z0,z1:z,d:x.d})}
-  else if(x.t=='t'){if(!pos(x.d1,x.d2,x.l))e.push(k+'اعداد باید بزرگ‌تر از صفر باشند');st(x.d1);z+=x.l;cur=x.d2;B.push({z,d:cur,r:0})}
+  if(x.t=='c'||x.t=='th'){if(!pos(x.d,x.l)||(x.t=='th'&&!pos(x.P)))e.push(k+'اعداد باید بزرگ‌تر از صفر باشند');st(x.d);z+=x.l;B.push({z,d:cur,r:0});if(x.t=='th')th.push({z0,z1:z,d:x.d,P:x.P});else if(!x.q)steps.push({i:x._i,z0,z1:z,d:x.d})}
+   else if(x.t=='mk'){steps.push({i:x._i,z0:z,z1:z,d:x.d})}
+  else if(x.t=='tp'){st(x.from);if(x.a)marks.push(z0+x.inn);x.pts.forEach(p=>{if(p.dz<1e-9&&Math.abs(p.d-cur)<1e-9)return;z+=Math.max(0,p.dz);cur=p.d;B.push({z,d:cur,r:p.r})});if(x.a)angs.push({z0,z1:z,a:x.a});if(x.R>0)rads.push({z0,z1:z,R:x.R})}
+   else if(x.t=='t'){if(!pos(x.d1,x.d2,x.l))e.push(k+'اعداد باید بزرگ‌تر از صفر باشند');st(x.d1);z+=x.l;cur=x.d2;B.push({z,d:cur,r:0})}
   else if(x.t=='ch'){if(!pos(x.c))e.push(k+'اندازه‌ی پخ نامعتبر است');
    if(x._s!==undefined){if(z>0&&cur>x._s+1e-9)e.push(k+'پخ ابتدای پله فقط برای پله‌ی بزرگ‌تر از پله‌ی قبلی ممکن است');st(x._s)}
    z+=x.c;cur+=dl(x);B.push({z,d:cur,r:0});chs.push({z0,z1:z,c:x.c})}
   else{if(!pos(x.R))e.push(k+'شعاع نامعتبر است');
    if(x._s!==undefined){if(x.up?(z>0&&cur>x._s+1e-6):cur<x._s-1e-6)e.push(k+'رادیوس ابتدا با اختلاف قطر پله‌ها جور نیست');st(x._s)}
-   z+=x._dz!=null?x._dz:x.R;cur+=x._dd!=null?x._dd:dl(x);B.push({z,d:cur,r:x.cv?x.R:-x.R});rads.push({z0,z1:z,R:x.R})}
+   z+=x._dz!=null?x._dz:x.R;cur+=x._dd!=null?x._dd:dl(x);B.push({z,d:cur,r:(x.cv?x.R:-x.R)*(+x.inv?-1:1)});rads.push({z0,z1:z,R:x.R})}
   if(!(cur>0))e.push(k+'قطر صفر یا منفی شد');rg.push({i:x._i,z0,z1:z})});
  const L=z,top=wTop(B),bm={};rg.forEach(q=>{const b=bm[q.i]||(bm[q.i]=[q.z0,q.z1]);b[0]=Math.min(b[0],q.z0);b[1]=Math.max(b[1],q.z1)});const bz=Object.values(bm);
  if(!ab.length)e.push('حداقل یک عنصر لازم است');
@@ -518,7 +546,7 @@ function wModel(S){const F=S.f,e=[],dl=x=>x.t=='ch'?(x.up?2:-2)*x.c:x.t=='r'?(x.
   gr.push({i,z:x.z,w:x.w,dg:x.dg});rg.push({i,z0:x.z,z1:x.z+x.w,g:1})});
  const bd=+S.bd>0?+S.bd:0,bl=bd?Math.min(+S.bl>0?+S.bl:L,L):0;
  if(bd){if(!(L>0))e.push('اول قطعه را بکش');else{const mn=Math.min(...top.filter(p=>p[0]<=bl+1e-9).map(p=>p[1]))*2;if(bd>=mn-1e-6)e.push('قطر سوراخ داخلی باید از قطر بیرونی کمتر باشد');if(+S.bl>L+1e-9)e.push('عمق سوراخ از طول قطعه بیشتر است')}}
- return{B,th,gr,rg,L,e,cur,top,chs,rads,steps,bz,bd,bl}}
+ return{B,th,gr,rg,L,e,cur,top,chs,rads,angs,marks,steps,bz,bd,bl}}
 function wGen(S,M){const f=S.k=='f',N=x=>{const t=String(+(+x).toFixed(3));return f&&!t.includes('.')?t+'.':t},Zc=z=>N(z>1e-9?-z:0),D=S.D,a=S.a,B=M.B,d0=B[0].d,L=M.L,
  rp=d=>Math.round(Math.min(S.n,1000*S.v/(Math.PI*d))),o=[],T=(n)=>f?'T0'+n+'0'+n:'T'+n+' D1';
  o.push(...(f?['%','O0001','G21 G40 G99','G0 X200. Z200.']:['; SHAFT.MPF','G18 G71 G40 G95 DIAMON','G54','G0 X200 Z200']),T(1),(f?'G50 S':'LIMS=')+S.n,'G96 S'+Math.round(S.v)+' M3','M8',
@@ -558,10 +586,10 @@ function wDraw(S,M,V,sel,lite){const u=1/V.s,B=M.B,L=M.L,dm=Math.max(...B.map(p=
  B.forEach(p=>{const r=wR(t,p.z);o+=ln(p.z,-r,p.z,r,1)});
  M.th.forEach(q=>{const r=(q.d-1.0825*q.P)/2;o+=ln(q.z0,-r,q.z1,-r,1)+ln(q.z0,r,q.z1,r,1)});
  o+=ln(-14*u,0,L+14*u,0,1,`stroke-dasharray="${12*u} ${3*u} ${2*u} ${3*u}"`);
- if(!lite){const LB=[];M.rads.forEach(q=>LB.push({c:(q.z0+q.z1)/2,s:'R'+N2(q.R)}));M.chs.forEach(q=>LB.push({c:(q.z0+q.z1)/2,s:N2(q.c)+'×45°'}));M.th.forEach(q=>LB.push({c:(q.z0+q.z1)/2,s:'M'+N2(q.d)+'×'+N2(q.P)}));
+ if(!lite){const LB=[];M.rads.forEach(q=>LB.push({c:(q.z0+q.z1)/2,s:'R'+N2(q.R)}));(M.angs||[]).forEach(q=>LB.push({c:(q.z0+q.z1)/2,s:N2(q.a)+'°'}));M.chs.forEach(q=>LB.push({c:(q.z0+q.z1)/2,s:N2(q.c)+'×45°'}));M.th.forEach(q=>LB.push({c:(q.z0+q.z1)/2,s:'M'+N2(q.d)+'×'+N2(q.P)}));
  const pl=[];LB.forEach(q=>{let lv=0;const w=q.s.length*6.2*u;while(pl.some(p=>p.l==lv&&Math.abs(p.c-q.c)<(p.w+w)/2+3*u))lv++;q.l=lv;pl.push({c:q.c,w,l:lv})});
  const ex=Math.max(0,...LB.map(q=>q.l))*12*u;
- const zs=[...new Set([0,L,...M.bz.flat()])].sort((a,b)=>a-b).filter(z=>z>=0&&z<=L+1e-9),y1=-R-16*u-ex,y2=-R-32*u-ex;
+ const zs=[...new Set([0,L,...M.bz.flat(),...(M.marks||[])])].sort((a,b)=>a-b).filter(z=>z>=0&&z<=L+1e-9),y1=-R-16*u-ex,y2=-R-32*u-ex;
  const dim=(a,b,y,lab)=>ln(a,-wR(t,a)-3*u,a,y-4*u,.7)+ln(b,-wR(t,b)-3*u,b,y-4*u,.7)+ln(a,y,b,y,.8)+ar(a,y,1,0)+ar(b,y,-1,0)+((b-a)*V.s>26?T((a+b)/2,y-3*u,lab):'');
  for(let i=1;i<zs.length;i++)if(zs[i]-zs[i-1]>1e-6)o+=dim(zs[i-1],zs[i],y1,N2(zs[i]-zs[i-1]));
  o+=dim(0,L,y2,'L = '+N2(L));
@@ -662,14 +690,15 @@ async function wPdfBuild(c){const w=c.width,h=c.height;
 function prog(m,bar){
  clearInterval(tm);let S;try{S=JSON.parse(localStorage.wS4)}catch(e){}
  if(!S||!S.f)S={k:'f',D:50,v:180,n:2500,a:2,tw:3,mat:'C45',tol:'ISO 2768-m',f:[]};
- const DF={p:['پله',[['l','خط افقی — طول پله'],['d','خط عمودی — قطر'],['P','گام رزوه (۰ = بدون رزوه)'],['c1','پخ ابتدا (×۴۵°)'],['c2','پخ انتها (×۴۵°)'],['r1','رادیوس ابتدا'],['r2','رادیوس انتها']]],c:['استوانه / پله',[['d','Ø (mm)'],['l','طول (mm)']]],th:['رزوه',[['d','Ø اسمی'],['l','طول'],['P','گام']]],t:['مخروط',[['d1','Ø ابتدا'],['d2','Ø انتها'],['l','طول']]],ch:['پخ',[['c','اندازه (×۴۵°)'],['up',['قطر کم‌شونده','قطر افزاینده']]]],r:['رادیوس',[['R','شعاع'],['cv',['مقعر','محدب']],['up',['قطر کم‌شونده','قطر افزاینده']]]],g:['شیار',[['z','فاصله از پیشانی'],['w','عرض'],['dg','Ø ته شیار']]]},
+ const DF={p:['پله',[['l','خط افقی — طول پله'],['d','خط عمودی — قطر'],['P','گام رزوه (۰ = بدون رزوه)'],['c1','پخ ابتدا (×۴۵°)'],['c2','پخ انتها (×۴۵°)'],['r1','رادیوس ابتدا'],['r2','رادیوس انتها'],['k1','شکل رادیوس ابتدا (۰=فرورفته، ۱=برجسته)'],['k2','شکل رادیوس انتها (۰=فرورفته، ۱=برجسته)'],['a1','زاویه ابتدا (درجه)'],['a2','زاویه انتها (درجه)']]],c:['استوانه / پله',[['d','Ø (mm)'],['l','طول (mm)']]],th:['رزوه',[['d','Ø اسمی'],['l','طول'],['P','گام']]],t:['مخروط',[['d1','Ø ابتدا'],['d2','Ø انتها'],['l','طول']]],ch:['پخ',[['c','اندازه (×۴۵°)'],['up',['قطر کم‌شونده','قطر افزاینده']]]],r:['رادیوس',[['R','شعاع'],['cv',['مقعر','محدب']],['up',['قطر کم‌شونده','قطر افزاینده']]]],g:['شیار',[['z','فاصله از پیشانی'],['w','عرض'],['dg','Ø ته شیار']]]},
  st=[['D','قطر خام Ø'],['v','سرعت برشی Vc'],['n','حداکثر دور'],['a','بار شعاعی هر پاس'],['tw','عرض ابزار شیار']];
  let sel=-1,M,V={x:0,y:0,s:1},W=300,H=340,pvw=0;
  m.innerHTML=bar+`<div class="box"><b>📐 طراحی قطعه — CAD تراشکاری</b><div style="font-size:12px;color:var(--mu)">قطعه از راست (پیشانی) شروع می‌شود و پله‌ها به سمت چپ (سه‌نظام) ادامه پیدا می‌کنند. هر مقدار را بنویس و Enter بزن: خط افقی، پخ (اختیاری)، و آخر قطر عمودی که پله را کامل می‌کند. اگر پله رزوه دارد، به‌جای قطر در ردیف «رزوه» بنویس M40 (یا M40x1.5). اگر رادیوس برابر نصف اختلاف قطر دو پله‌ی کنار هم باشد، کل پله با یک قوس ساخته می‌شود (مثل رادیوس R25 در کروکی). طول پله شامل پخ‌هایش است.</div>
  <div style="display:flex;gap:6px;align-items:stretch;margin:5px 0"><div style="border:1px solid currentColor;border-radius:6px;padding:8px 4px;min-width:76px;text-align:center;font-size:12px;display:flex;align-items:center;justify-content:center">خط افقی</div><input id="wh" type="number" step="any" inputmode="decimal" style="flex:1;min-width:0;direction:ltr;text-align:center;font-size:18px;font-weight:600;padding:6px"><button class="btn" data-e="h" style="min-width:0;width:46px;padding:4px 2px;font-size:11px;margin:0;direction:ltr">Enter</button></div>
  <div style="display:flex;gap:6px;align-items:stretch;margin:5px 0"><div style="border:1px solid currentColor;border-radius:6px;padding:8px 4px;min-width:76px;text-align:center;font-size:12px;display:flex;align-items:center;justify-content:center">پخ</div><input id="wc1" type="number" step="any" inputmode="decimal" style="flex:1;min-width:0;direction:ltr;text-align:center;font-size:18px;font-weight:600;padding:6px"><button class="btn" data-e="c" style="min-width:0;width:46px;padding:4px 2px;font-size:11px;margin:0;direction:ltr">Enter</button></div>
- <div style="display:flex;gap:6px;align-items:stretch;margin:5px 0"><div style="border:1px solid currentColor;border-radius:6px;padding:8px 4px;min-width:76px;text-align:center;font-size:12px;display:flex;align-items:center;justify-content:center">رادیوس</div><input id="wrd" type="number" step="any" inputmode="decimal" style="flex:1;min-width:0;direction:ltr;text-align:center;font-size:18px;font-weight:600;padding:6px"><button class="btn" data-e="r" style="min-width:0;width:46px;padding:4px 2px;font-size:11px;margin:0;direction:ltr">Enter</button></div>
- <div style="font-size:12px;margin:0 0 4px">محل پخ و رادیوس: <label style="display:inline"><input type="radio" name="wcp" value="s" checked> ابتدای پله</label> &nbsp; <label style="display:inline"><input type="radio" name="wcp" value="e"> انتهای پله</label></div>
+ <div style="display:flex;gap:6px;align-items:stretch;margin:5px 0"><div style="border:1px solid currentColor;border-radius:6px;padding:8px 4px;min-width:76px;text-align:center;font-size:12px;display:flex;align-items:center;justify-content:center">رادیوس ابتدا</div><input id="wr1" type="number" step="any" inputmode="decimal" style="flex:1;min-width:0;direction:ltr;text-align:center;font-size:18px;font-weight:600;padding:6px"><button class="btn" data-e="r1" style="min-width:0;width:46px;padding:4px 2px;font-size:11px;margin:0;direction:ltr">Enter</button></div><div style="display:flex;gap:6px;margin:0 0 8px"><button type="button" data-sh="1:0" style="flex:1;background:none;color:inherit;border:2px solid #8886;border-radius:8px;padding:4px;font-size:11px"><svg viewBox="0 0 56 42" width="56" height="42" style="display:block;margin:auto"><path d="M4 4H12Q12 14 28 14H52V28H28Q12 28 12 38H4Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg><span>فرورفته</span></button><button type="button" data-sh="1:1" style="flex:1;background:none;color:inherit;border:2px solid #8886;border-radius:8px;padding:4px;font-size:11px"><svg viewBox="0 0 56 42" width="56" height="42" style="display:block;margin:auto"><path d="M4 4H14Q30 4 30 14H52V28H30Q30 38 14 38H4Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg><span>برجسته</span></button></div><div style="display:flex;gap:6px;align-items:stretch;margin:5px 0"><div style="border:1px solid currentColor;border-radius:6px;padding:8px 4px;min-width:76px;text-align:center;font-size:12px;display:flex;align-items:center;justify-content:center">رادیوس انتها</div><input id="wr2" type="number" step="any" inputmode="decimal" style="flex:1;min-width:0;direction:ltr;text-align:center;font-size:18px;font-weight:600;padding:6px"><button class="btn" data-e="r2" style="min-width:0;width:46px;padding:4px 2px;font-size:11px;margin:0;direction:ltr">Enter</button></div><div style="display:flex;gap:6px;margin:0 0 8px"><button type="button" data-sh="2:0" style="flex:1;background:none;color:inherit;border:2px solid #8886;border-radius:8px;padding:4px;font-size:11px"><svg viewBox="0 0 56 42" width="56" height="42" style="display:block;margin:auto"><g transform="matrix(-1 0 0 1 56 0)"><path d="M4 4H12Q12 14 28 14H52V28H28Q12 28 12 38H4Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></g></svg><span>فرورفته</span></button><button type="button" data-sh="2:1" style="flex:1;background:none;color:inherit;border:2px solid #8886;border-radius:8px;padding:4px;font-size:11px"><svg viewBox="0 0 56 42" width="56" height="42" style="display:block;margin:auto"><g transform="matrix(-1 0 0 1 56 0)"><path d="M4 4H14Q30 4 30 14H52V28H30Q30 38 14 38H4Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></g></svg><span>برجسته</span></button></div>
+  <div style="display:flex;gap:6px;align-items:stretch;margin:5px 0"><div style="border:1px solid currentColor;border-radius:6px;padding:8px 4px;min-width:76px;text-align:center;font-size:12px;display:flex;align-items:center;justify-content:center">زاویه (درجه)</div><input id="wan" placeholder="مثلاً 30" type="number" step="any" inputmode="decimal" style="flex:1;min-width:0;direction:ltr;text-align:center;font-size:18px;font-weight:600;padding:6px"><button class="btn" data-e="a" style="min-width:0;width:46px;padding:4px 2px;font-size:11px;margin:0;direction:ltr">Enter</button></div>
+ <div style="font-size:12px;margin:0 0 4px">محل پخ و زاویه: <label style="display:inline"><input type="radio" name="wcp" value="s" style="width:auto;margin:0 4px;vertical-align:middle" checked> ابتدای پله</label> &nbsp; <label style="display:inline"><input type="radio" name="wcp" value="e" style="width:auto;margin:0 4px;vertical-align:middle"> انتهای پله</label> <input type="checkbox" id="winv" hidden></div>
  <div style="display:flex;gap:6px;align-items:stretch;margin:5px 0"><div style="border:1px solid currentColor;border-radius:6px;padding:8px 4px;min-width:76px;text-align:center;font-size:12px;display:flex;align-items:center;justify-content:center">قطر (خط عمودی)</div><input id="wvd" type="number" step="any" inputmode="decimal" style="flex:1;min-width:0;direction:ltr;text-align:center;font-size:18px;font-weight:600;padding:6px"><button class="btn" data-e="v" style="min-width:0;width:46px;padding:4px 2px;font-size:11px;margin:0;direction:ltr">Enter</button></div>
  <div style="display:flex;gap:6px;align-items:stretch;margin:5px 0"><div style="border:1px solid currentColor;border-radius:6px;padding:8px 4px;min-width:76px;text-align:center;font-size:12px;display:flex;align-items:center;justify-content:center">رزوه</div><input id="wth" type="text" inputmode="text" autocapitalize="characters" placeholder="M40" dir="ltr" style="flex:1;min-width:0;direction:ltr;text-align:center;font-size:18px;font-weight:600;padding:6px"><button class="btn" data-e="t" style="min-width:0;width:46px;padding:4px 2px;font-size:11px;margin:0;direction:ltr">Enter</button></div>
  <div style="display:flex;gap:6px;align-items:stretch;margin:5px 0"><div style="border:1px solid currentColor;border-radius:6px;padding:8px 4px;min-width:76px;text-align:center;font-size:12px;display:flex;align-items:center;justify-content:center">سوراخ داخلی (بوش)</div><input id="wbd" type="number" step="any" inputmode="decimal" placeholder="Ø سوراخ" value="${S.bd||''}" style="flex:1;min-width:0;direction:ltr;text-align:center;font-size:18px;font-weight:600;padding:6px"><input id="wbl" type="number" step="any" inputmode="decimal" placeholder="عمق (خالی = سرتاسری)" value="${S.bl||''}" style="flex:1;min-width:0;direction:ltr;text-align:center;font-size:13px;font-weight:600;padding:6px"></div>
@@ -696,24 +725,24 @@ function prog(m,bar){
  list=()=>{$('#wsn').textContent=S.f.length?'('+S.f.length+' پله)':'';$('#wl').innerHTML=S.f.map((x,i)=>`<button class="btn" data-s="${i}" style="margin:0;${i==sel?'outline:2px solid #f4b400':''}">${i+1}) ${x.t=='p'?N2(x.l)+'×'+(x.P>0?'M':'Ø')+N2(x.d):DF[x.t][0]}</button>`).join('');
   $('#wl').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pick(+b.dataset.s));
   const x=S.f[sel],p=$('#wp');if(!x){p.innerHTML='';return}
-  p.innerHTML=`<b>${DF[x.t][0]} ${sel+1}</b>`+DF[x.t][1].map(([k,n])=>Array.isArray(n)?`<label>${k=='cv'?'نوع':'جهت'}</label><select data-k="${k}">${n.map((o,j)=>`<option value="${j}"${+x[k]==j?' selected':''}>${o}</option>`).join('')}</select>`:`<label>${n}</label><input type="number" step="any" data-k="${k}" value="${x[k]}">`).join('')+
+  p.innerHTML=`<b>${DF[x.t][0]} ${sel+1}</b>`+DF[x.t][1].map(([k,n])=>Array.isArray(n)?`<label>${k=='cv'?'نوع':'جهت'}</label><select data-k="${k}">${n.map((o,j)=>`<option value="${j}"${+x[k]==j?' selected':''}>${o}</option>`).join('')}</select>`:`<label>${n}</label><input type="number" step="any" data-k="${k}" value="${x[k]||0}">`).join('')+
    `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><button class="btn" data-m="ia">➕ پله بعد از این</button><button class="btn" data-m="ib">➕ پله قبل از این</button><button class="btn" data-m="-1">▲ بالا</button><button class="btn" data-m="1">▼ پایین</button><button class="btn" data-m="x" style="color:#e5484d">حذف</button></div>`;
   p.querySelectorAll('[data-k]').forEach(i=>i.oninput=i.onchange=()=>{x[i.dataset.k]=+i.value;draw()});
   p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const d=b.dataset.m;if(d=='ia'||d=='ib'){ins=d=='ia'?sel+1:sel;insUI();stt();return}ins=null;insUI();if(d=='x'){S.f.splice(sel,1);sel=-1}else{const j=sel+ +d;if(j>=0&&j<S.f.length){[S.f[sel],S.f[j]]=[S.f[j],S.f[sel]];sel=j}}list();draw()})},
  pick=i=>{sel=i;if(i>=0){const d=$('#wsd');if(d)d.open=true}list();draw()},
  zoom=(f,cx,cy)=>{const s=Math.min(80,Math.max(.02,V.s*f)),k=s/V.s;V.x=cx-(cx-V.x)*k;V.y=cy-(cy-V.y)*k;V.s=s;draw()};
- let pd={l:null,c1:0,c2:0,r1:0,r2:0},ins=null;
+ let pd={l:null,c1:0,c2:0,r1:0,r2:0,a1:0,a2:0},ins=null;
  const fo=id=>{const x=$('#'+id);x.focus&&x.focus()},
  nz=t=>String(t).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/٫|,/g,'.'),
  CP={6:1,8:1.25,10:1.5,12:1.75,14:2,16:2,18:2.5,20:2.5,22:2.5,24:3,27:3,30:3.5,33:3.5,36:4,39:4,42:4.5,45:4.5,48:5,52:5,56:5.5,60:5.5,64:6,68:6},
  msg=(t,ok)=>{const e=$('#wmsg');e.textContent=t||'';if(e.style)e.style.color=ok?'#2a9d4a':'#e5484d'},
- stt=()=>{const a=[];if(pd.l!=null)a.push('افقی: '+pd.l);if(pd.c1)a.push('پخ ابتدا: '+pd.c1);if(pd.c2)a.push('پخ انتها: '+pd.c2);if(pd.r1)a.push('رادیوس ابتدا: '+pd.r1);if(pd.r2)a.push('رادیوس انتها: '+pd.r2);
+ stt=()=>{const a=[];if(pd.l!=null)a.push('افقی: '+pd.l);if(pd.c1)a.push('پخ ابتدا: '+pd.c1);if(pd.c2)a.push('پخ انتها: '+pd.c2);if(pd.r1)a.push('رادیوس ابتدا: '+pd.r1+(pd.k1?' برجسته':' فرورفته'));if(pd.r2)a.push('رادیوس انتها: '+pd.r2+(pd.k2?' برجسته':' فرورفته'));if(pd.a1)a.push('زاویه ابتدا: '+pd.a1+'°');if(pd.a2)a.push('زاویه انتها: '+pd.a2+'°');
   $('#wst').textContent=a.length?'ثبت‌شده برای این پله ← '+a.join(' · ')+(pd.l==null?' — خط افقی را هم Enter کن':' — حالا قطر (یا رزوه) را Enter کن'):'ترتیب: خط افقی، پخ (اختیاری)، قطر عمودی — یا رزوه (مثلاً M40) به‌جای قطر'},
  fin=(d,P,el)=>{if(pd.l==null){msg('اول خط افقی (طول) را بنویس و Enter بزن');fo('wh');return false}
-  const nw={t:'p',l:pd.l,d,P:P||0,c1:pd.c1,c2:pd.c2,r1:pd.r1,r2:pd.r2};if(ins!=null){S.f.splice(ins,0,nw);sel=ins;ins++;insUI()}else{S.f.push(nw);sel=S.f.length-1}
+  const nw={t:'p',l:pd.l,d,P:P||0,c1:pd.c1,c2:pd.c2,r1:pd.r1,r2:pd.r2,k1:pd.k1||0,k2:pd.k2||0,a1:pd.a1,a2:pd.a2};if(ins!=null){S.f.splice(ins,0,nw);sel=ins;ins++;insUI()}else{S.f.push(nw);sel=S.f.length-1}
   if(S.f.length==1||d>S.D){S.D=d+5;$('#wD').value=S.D}
-  pd={l:null,c1:0,c2:0,r1:0,r2:0};el.value='';list();draw(1);stt();fo('wh');return true},
- en=k=>{const el=$({h:'#wh',c:'#wc1',r:'#wrd',v:'#wvd',t:'#wth'}[k]);
+  pd={l:null,c1:0,c2:0,r1:0,r2:0,a1:0,a2:0};el.value='';list();draw(1);stt();fo('wh');return true},
+ en=k=>{const el=$({h:'#wh',c:'#wc1',r1:'#wr1',r2:'#wr2',a:'#wan',v:'#wvd',t:'#wth'}[k]);
   if(k=='t'){const m=/^\s*M\s*(\d+(?:\.\d+)?)\s*(?:[x×*]\s*(\d+(?:\.\d+)?))?\s*$/i.exec(nz(el.value));
    if(!m||!(+m[1]>0)){msg('رزوه را مثل M40 یا M40x1.5 بنویس');return}
    const d=+m[1],P=m[2]?+m[2]:(CP[d]||1.5);
@@ -722,14 +751,19 @@ function prog(m,bar){
   const v=+nz(el.value);
   if(!(v>0)){msg('یک عدد بزرگ‌تر از صفر بنویس');return}msg();
   if(k=='h'){pd.l=v;el.value='';stt();fo('wc1')}
-  else if(k=='c'||k=='r'){const r=document.querySelector('input[name=wcp]:checked');pd[(k=='c'?'c':'r')+(r&&r.value=='e'?'2':'1')]=v;el.value='';stt();fo(k=='c'?'wrd':'wvd')}
+  else if(k=='a'){const g=v>90&&v<180?180-v:v;if(g>90){msg('زاویه باید بین ۰ و ۱۸۰ درجه باشد');return}const r=document.querySelector('input[name=wcp]:checked');pd['a'+(r&&r.value=='e'?'2':'1')]=g;el.value='';stt();fo('wvd')}
+   else if(k=='r1'||k=='r2'){const n=k[1];pd[k]=v;pd['k'+n]=shp[n];el.value='';stt();fo(n=='1'?'wr2':'wan')}
+   else if(k=='c'||k=='r'){if(k=='r'){const w=document.querySelector('input[name=wcp]:checked');pd['v'+(w&&w.value=='e'?'2':'1')]=document.getElementById('winv').checked?1:0}const r=document.querySelector('input[name=wcp]:checked');pd[(k=='c'?'c':'r')+(r&&r.value=='e'?'2':'1')]=v;el.value='';stt();fo(k=='c'?'wr1':'wan')}
   else fin(v,0,el)};
+ const shp={1:0,2:0};
+ const shUI=()=>m.querySelectorAll('[data-sh]').forEach(b=>{const[n,v]=b.dataset.sh.split(':'),on=shp[n]==+v;b.style.borderColor=on?'#6c4cf1':'#8886';b.style.background=on?'#6c4cf133':'none'});
+ m.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const[n,v]=b.dataset.sh.split(':');shp[n]=+v;if(pd['r'+n]){pd['k'+n]=+v;stt()}shUI()});shUI();
  const insUI=()=>{const w=$('#wins');if(w.style)w.style.display=ins==null?'none':'block';$('#wiv').textContent=ins==null?'':(ins==0?'حالت درج: پله‌ی بعدی قبل از پله‌ی ۱ قرار می‌گیرد':'حالت درج: پله‌ی بعدی بعد از پله‌ی '+ins+' قرار می‌گیرد')};
  $('#wic').onclick=()=>{ins=null;insUI();stt()};
  m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>en(b.dataset.e));
- [['wh','h'],['wc1','c'],['wrd','r'],['wvd','v'],['wth','t']].forEach(([id,k])=>{$('#'+id).onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();en(k)}}});
+ [['wh','h'],['wc1','c'],['wr1','r1'],['wr2','r2'],['wan','a'],['wvd','v'],['wth','t']].forEach(([id,k])=>{$('#'+id).onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();en(k)}}});
  let rt=0;$('#wclr').onclick=()=>{const b=$('#wclr');if(!rt){rt=setTimeout(()=>{rt=0;b.textContent='🔄 ریست'},3000);b.textContent='مطمئنی؟ دوباره بزن';return}
-  clearTimeout(rt);rt=0;b.textContent='🔄 ریست';S.f=[];S.bd=0;S.bl=0;if($('#wbd'))$('#wbd').value='';if($('#wbl'))$('#wbl').value='';S.D=50;$('#wD').value=50;sel=-1;ins=null;insUI();pd={l:null,c1:0,c2:0,r1:0,r2:0};['wh','wc1','wrd','wvd','wth'].forEach(i=>$('#'+i).value='');msg();wv.innerHTML='';$('#wc').value='';$('#we').innerHTML='';$('#wp').innerHTML='';V.x=0;V.y=0;V.s=1;pts.clear();const r0=document.querySelector('input[name=wcp]');if(r0)r0.checked=true;list();draw(1);stt()};
+  clearTimeout(rt);rt=0;b.textContent='🔄 ریست';S.f=[];S.bd=0;S.bl=0;if($('#wbd'))$('#wbd').value='';if($('#wbl'))$('#wbl').value='';S.D=50;$('#wD').value=50;sel=-1;ins=null;insUI();pd={l:null,c1:0,c2:0,r1:0,r2:0,a1:0,a2:0};['wh','wc1','wr1','wr2','wan','wvd','wth'].forEach(i=>$('#'+i).value='');msg();wv.innerHTML='';$('#wc').value='';$('#we').innerHTML='';$('#wp').innerHTML='';V.x=0;V.y=0;V.s=1;pts.clear();const r0=document.querySelector('input[name=wcp]');if(r0)r0.checked=true;list();draw(1);stt()};
  m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{draw();const t=b.dataset.a,d=M.cur||S.D,x=t=='c'?{t,d,l:20}:t=='th'?{t,d:Math.min(d,30),l:20,P:2}:t=='t'?{t,d1:d,d2:d+10,l:20}:t=='ch'?{t,c:1,up:0}:t=='r'?{t,R:3,cv:1,up:0}:{t,z:Math.max(0,M.L-10),w:3,dg:Math.max(1,d-6)};
   S.f.push(x);sel=S.f.length-1;list();draw()});
  const pts=new Map();let mv=0;
@@ -753,6 +787,15 @@ function prog(m,bar){
  sv2=async(b,n)=>{if(pickH){const h=pickH;pickH=null;try{const w=await h.createWritable();await w.write(b);await w.close();exm('فایل '+n+' در محلی که انتخاب کردی ذخیره شد',1)}catch(e){exm('ذخیره نشد: '+(e&&e.message||e))}return}
   const cp=window.Capacitor&&window.Capacitor.Plugins,cap=!!(cp&&cp.Filesystem&&cp.Share),f=new File([b],n,{type:b.type}),web=!!(navigator.canShare&&navigator.canShare({files:[f]})),
    mob=/Android|iPhone|iPad/i.test(navigator.userAgent)||!!window.Capacitor;
+   if(window.Capacitor){const m=$('#wxm');
+    if(!cap){m.style.color='#e5484d';m.textContent='ذخیره نشد: این نسخه‌ی APK افزونه‌ی ذخیره‌ی فایل ندارد. باید APK را دوباره با افزونه‌های Filesystem و Share ساخت.';return}
+    m.textContent='';const info=document.createElement('div'),sh=document.createElement('button');sh.className='btn';sh.style.cssText='width:100%;margin:8px 0;padding:14px;font-size:16px';sh.textContent='📤 ارسال / ذخیره در جای دیگر';
+    let data;try{data=await b64(b)}catch(e){m.textContent='ذخیره نشد: '+(e&&e.message||e);return}
+    const d=new Date(),p=x=>String(x).padStart(2,'0'),dot=n.lastIndexOf('.'),fn=n.slice(0,dot)+'_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+n.slice(dot);
+    try{await cp.Filesystem.writeFile({path:'MachinistCAD/'+fn,data,directory:'DOCUMENTS',recursive:true});info.style.color='#2a9d4a';info.textContent='✅ ذخیره شد در پوشه‌ی Documents/MachinistCAD با نام '+fn+warn()}
+    catch(e){info.style.color='#e5484d';info.textContent='ذخیره‌ی مستقیم انجام نشد ('+(e&&e.message||e)+')؛ دکمه‌ی زیر را بزن'}
+    sh.onclick=async()=>{try{const r=await cp.Filesystem.writeFile({path:fn,data,directory:'CACHE'});await cp.Share.share({title:fn,url:r.uri,dialogTitle:'ذخیره‌ی نقشه'})}catch(e){if(!/cancel/i.test(e&&e.message||''))info.textContent='ارسال انجام نشد: '+(e&&e.message||e)}};
+    m.appendChild(info);m.appendChild(sh);return}
   if(!mob){dl(b,n);return}
   const m=$('#wxm');m.textContent='';const bt=document.createElement('button');bt.className='btn';bt.style.cssText='width:100%;margin:8px 0;padding:14px;font-size:16px';bt.textContent='💾 فایل آماده شد — اینجا بزن و محل ذخیره را انتخاب کن';
   bt.onclick=async()=>{try{
@@ -784,7 +827,7 @@ function prog(m,bar){
  $('#wfi').onchange=()=>{const f=$('#wfi').files&&$('#wfi').files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const o=JSON.parse(r.result),x=o&&o.S?o.S:o;if(!x||!Array.isArray(x.f))throw 0;
    S=Object.assign({k:'f',D:50,v:180,n:2500,a:2,tw:3,mat:'',tol:'ISO 2768-m'},x);Object.keys(fills).forEach(k=>{const e=$('#'+fills[k]);if(e)e.value=S[k]==null?'':S[k]});
-   sel=-1;ins=null;insUI();pd={l:null,c1:0,c2:0,r1:0,r2:0};list();draw(1);stt();exm('پروژه باز شد ('+S.f.length+' عنصر)',1)}catch(e){exm('این فایل پروژه‌ی معتبر نیست')}$('#wfi').value=''};r.readAsText(f)};
+   sel=-1;ins=null;insUI();pd={l:null,c1:0,c2:0,r1:0,r2:0,a1:0,a2:0};list();draw(1);stt();exm('پروژه باز شد ('+S.f.length+' عنصر)',1)}catch(e){exm('این فایل پروژه‌ی معتبر نیست')}$('#wfi').value=''};r.readAsText(f)};
  m.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x;x=='prev'?tg():x=='print'?pr():x=='proj'?pj():x=='open'?$('#wfi').click():ex(x)});
  draw(1);list();stt();
 }
@@ -1875,11 +1918,11 @@ const API=k=>k=='wa'?!!(CFG.wa&&CFG.wk):k=='em'?!!(CFG.ek||CFG.em):false;
 const getId=v=>{const m=String(v||'').toUpperCase().replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'').match(/([A-Z0-9]{4})[-\s]?([A-Z0-9]{4})[-\s]?([A-Z0-9]{4})/);return m?m[1]+'-'+m[2]+'-'+m[3]:''};
 let lastSend=0;
 async function sendApi(k,idx,ct){
- const tp=await topicOf();const msg=t2[4]+': '+idx+'\n'+ct+'\n\nReply: https://ntfy.sh/'+tp+'/publish?message=CODE';
+ const msg=t2[4]+': '+idx+'\n'+ct;
  if(k=='wa'){
   await fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent('+'+dc(CFG.wa).replace(/\D/g,''))+'&text='+encodeURIComponent(msg)+'&apikey='+encodeURIComponent(dc(CFG.wk)),{mode:'no-cors'});
   return true}
- if(CFG.ek){const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:dc(CFG.ek),subject:t2[4],name:'Multipurpose Box',email:(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ct)?ct:'noreply@multibox.app'),from_name:'Multipurpose Box',message:msg})});
+ if(CFG.ek){const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:dc(CFG.ek),subject:t2[4],name:'Industrial Machining',email:(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ct)?ct:'noreply@industrial-machining.example'),from_name:'Industrial Machining',message:msg})});
   const j=await r.json();if(j&&j.success)return true;throw new Error('HTTP '+r.status+(j&&j.message?' – '+String(j.message).slice(0,90):''))}
  const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(dc(CFG.em)),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:t2[4],message:msg,_captcha:'false'})});
  let j={};try{j=await r.json()}catch(e){}
@@ -1896,10 +1939,11 @@ async function check(code){
  if(!m)return 'bad';
  try{
   const k=await crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
-  const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b64u(m[2]),new TextEncoder().encode('MCH1|'+id+'|'+m[1]));
+  const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b64u(m[2]),new TextEncoder().encode((+m[1]>=100000?'MCH2|':'MCH1|')+id+'|'+m[1]));
   if(!ok)return 'bad';
   const e=+m[1];
-  if(e>0){const seen=+(ls('seen')||0),now=Math.max(day(),seen);ls('seen',String(now));if(now>e)return 'exp'}
+  if(e>=100000){const now=Math.max(Date.now(),+(ls('seenT')||0));ls('seenT',String(now));if(now>=e*36e5)return 'exp'}
+  else if(e>0){const seen=+(ls('seen')||0),now=Math.max(day(),seen);ls('seen',String(now));if(now>e)return 'exp'}
   return 'ok';
  }catch(e){return 'bad'}
 }
@@ -1914,7 +1958,7 @@ async function pollCode(){
   for(const x of L){const n=norm(x.message);if(!n)continue;if(await check(n)=='ok'){ls('act',n);g.remove();return true}}
  }catch(e){}
  return false}
-const T5={tr:'Kod gelince otomatik etkinleşir; uygulamayı açık tutun.',fa:'کد که برسد خودکار فعال می‌شود؛ برنامه را باز نگه دارید.',ku:'کاتێک کۆد بگات خۆکارانە چالاک دەبێت؛ بەرنامەکە کراوە بهێڵەرەوە.',ar:'سيتم التفعيل تلقائيًا عند وصول الرمز؛ أبقِ التطبيق مفتوحًا.',en:'It activates automatically when the code arrives; keep the app open.'};
+const T5={tr:'Kodu aldığınızda etkinleştirme kutusuna yapıştırın.',fa:'کد را دریافت می‌کنید؛ آن را در کادر فعال‌سازی بچسبانید.',ku:'کۆدەکەت پێدەگات؛ لە خانەی چالاککردن دایبنێ.',ar:'ستستلم الرمز؛ الصقه في خانة التفعيل.',en:'You will receive the code; paste it into the activation box.',ru:'Вы получите код; вставьте его в поле активации.',fr:'Vous recevrez le code ; collez-le dans le champ d’activation.',de:'Sie erhalten den Code; fügen Sie ihn in das Aktivierungsfeld ein.',ja:'コードが届いたら、有効化の欄に貼り付けてください。',zh:'您将收到激活码，请粘贴到激活框中。',it:'Riceverai il codice; incollalo nel campo di attivazione.'};
 const t5=T5[lg]||T5.en;
 const g=document.createElement('div');g.id='gate';g.dataset.x=1;g.translate=false;
 const rtl=['fa','ku','ar'].includes(lg);
@@ -1944,6 +1988,8 @@ function open_(){document.body.append(g);
    b.disabled=false});
   q('#gok').onclick=async()=>{const c=q('#gcd').value,r=await check(c);const m=q('#gms');m.style.color='#d33';
   if(r=='ok'){ls('act',norm(c));g.remove()}else m.textContent=r=='exp'?t[7]:t[6]}}
+const watch=async()=>{const a=ls('act');if(a&&!g.isConnected&&await check(a)=='exp')location.reload()};
+setInterval(watch,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)watch()});
 (async()=>{
  if(!(window.crypto&&crypto.subtle)){open_();return}
  const c=ls('act');
