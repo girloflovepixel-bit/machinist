@@ -3282,4 +3282,50 @@ addEventListener('hashchange',()=>setTimeout(rec,400));
 btn.onclick=()=>{if(!on())return;clearTimeout(t);const now=window.cadState();if(st.length&&key(now)!==key(st[st.length-1]))st.push(now);if(st.length<2)return show();st.pop();window.cadBack(st[st.length-1]);show()};
 document.body.append(btn);setTimeout(rec,800);
 })();</script>
+<script id="stepmerge">(()=>{
+const ix=()=>{let l='fa';try{l=localStorage.getItem('lang')||'fa'}catch(e){}return Math.max(0,['fa','ku','en','ar','ru','fr','de','ja','zh','it','tr'].indexOf(l))};
+const W={e:['خار خارجی','خاری دەرەوە','External keyway','مجرى خارجي','Наружный паз','Rainure extérieure','Außennut','外側キー溝','外键槽','Sede esterna','Dış kanal'],
+i:['خار داخلی','خاری ناوەوە','Internal keyway','مجرى داخلي','Внутренний паз','Rainure intérieure','Innennut','内側キー溝','内键槽','Sede interna','İç kanal'],
+n:['تعداد','ژمارە','Count','العدد','Кол-во','Nombre','Anzahl','数','数量','Numero','Adet'],
+b:['عرض','پانی','Width','العرض','Ширина','Largeur','Breite','幅','宽','Larghezza','Genişlik'],
+t:['عمق','قووڵی','Depth','العمق','Глубина','Profondeur','Tiefe','深さ','深度','Profondità','Derinlik'],
+l:['طول','درێژی','Length','الطول','Длина','Longueur','Länge','長さ','长度','Lunghezza','Uzunluk']};
+const T=k=>W[k][ix()];
+const DIN=[[8,2,1],[10,3,1.4],[12,4,1.8],[17,5,2.3],[22,6,2.8],[30,8,3.3],[38,10,3.3],[44,12,3.3],[50,14,3.8],[58,16,4.3],[65,18,4.4],[75,20,4.9],[85,22,5.4],[95,25,5.4],[110,28,6.4],[130,32,7.4],[150,36,8.4],[170,40,9.4]];
+const num=v=>+String(v).trim().replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫,\/]/g,'.')||0;
+const N=v=>+(+v).toFixed(2);
+const span=(S,i)=>{let z=0;for(let k=0;k<i;k++)z+=+S.f[k].l||0;return[z,z+(+S.f[i].l||0)]};
+const bores=(S,M,i)=>{const[a,b]=span(S,i);return(M.bs||[]).map((q,j)=>({q,j})).filter(x=>x.q.z0<b-1e-6&&x.q.z1>a+1e-6)};
+function row(kind,idx,title,seg){ /* idx: step number for outer, bore index for inner */
+ const S=window.cadS,M=window.cadM,ext=kind=='e',find=()=>{const L=(ext?S.kw:S.bk)||[];const m=L.filter(o=>o.n===idx);return m[m.length-1]},q=find();
+ const d=document.createElement('div');d.className='stkw';d.style.cssText='grid-column:1/-1;border:1px solid #2aa8ff;border-radius:10px;padding:6px;margin-top:4px';
+ const h=document.createElement('div');h.style.cssText='display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px';const s=document.createElement('span');s.textContent='🔑 '+T(ext?'e':'i')+(title?' · '+title:'');h.append(s);
+ const del=document.createElement('button');del.type='button';del.textContent='✕';del.style.cssText='border:0;background:none;color:#e5484d;font-size:16px;padding:4px 10px';h.append(del);d.append(h);
+ const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:4px';d.append(g);const I={};
+ const std=()=>{if(ext){const k=(M.kw||[]).find(k=>Math.abs(k.z0-span(S,idx-1)[0])<5);return k?[k.b,k.t,N(k.l)]:['','','']}const x=DIN.find(x=>seg.d<=x[0])||DIN[DIN.length-1];return[x[1],x[2],N(seg.z1-seg.z0)]};
+ [['n','cnt'],['b','b'],['t','t'],['l','l']].forEach(([lab,key],c)=>{const w=document.createElement('label');w.style.cssText='display:block;font-size:11px;text-align:center;min-width:0;margin:0';w.textContent=T(lab);
+  const i=document.createElement('input');i.inputMode='decimal';i.dataset.st=kind+key;i.style.cssText='width:100%;box-sizing:border-box;min-width:0;min-height:40px;text-align:center;padding:2px';
+  i.value=q?(key=='cnt'?q.cnt||1:q[key]||''):'';i.placeholder=c?std()[c-1]:'0';w.append(i);g.append(w);I[key]=i;
+  ['input','click'].forEach(ev=>i.addEventListener(ev,e=>e.stopPropagation()));
+  i.addEventListener('change',e=>{e.stopPropagation();let o=find();const v=num(i.value);
+   if(!o){if(!v)return;o=ext?{n:idx,open:true,b:0,t:0,l:0,off:'',cnt:1,ang:0}:{n:idx,b:0,t:0,l:0,cnt:1,ang:0};(ext?(S.kw=S.kw||[]):(S.bk=S.bk||[])).push(o)}
+   if(key=='cnt'){if(!v){const L=ext?S.kw:S.bk;L.splice(L.indexOf(o),1);Object.values(I).forEach(x=>x.value='');window.cadDraw();return}o.cnt=Math.min(36,Math.round(v))}else o[key]=v;
+   if(!ext){const s=std();if(!o.b)o.b=s[0];if(!o.t)o.t=s[1]}
+   I.cnt.value=o.cnt||1;window.cadDraw()})});
+ del.onclick=e=>{const k=ext?'kw':'bk';S[k]=(S[k]||[]).filter(o=>o.n!==idx);Object.values(I).forEach(x=>x.value='');window.cadDraw()};
+ return d}
+function summary(){const S=window.cadS,M=window.cadM,wl=document.getElementById('wl');if(!S||!M||!wl)return;
+ wl.querySelectorAll('[data-s]').forEach(b=>{const i=+b.dataset.s,x=S.f[i];if(!x)return;const one=(o,extra)=>`🔑 ${extra} \u2066${o.cnt>1?o.cnt+'× ':''}${o.b?'b'+o.b:''}${o.t?' t'+o.t:''}${o.l?' L'+o.l:''}\u2069`;
+  const parts=[...(S.kw||[]).filter(o=>o.n===i+1).map(o=>one(o,T('e'))),...bores(S,M,i).flatMap(({j})=>(S.bk||[]).filter(o=>o.n===j).map(o=>one(o,T('i'))))];
+  let sm=b.querySelector('small');const txt=parts.join('  |  ');if(!txt){sm&&sm.remove();return}if(!sm){sm=document.createElement('small');sm.style.cssText='display:block;font-weight:400;font-size:11px';b.append(sm)}if(sm.textContent!==txt)sm.textContent=txt})}
+function edit(){const p=document.getElementById('wp'),S=window.cadS,M=window.cadM;if(!p||!S||!M||!p.querySelector('[data-k]')||p.querySelector('.stg'))return;
+ const sel=[...document.querySelectorAll('#wl [data-s]')].findIndex(b=>b.style.outline);if(sel<0||!S.f[sel])return;
+ const g=document.createElement('div');g.className='stg';g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;align-items:end';
+ const first=p.querySelector('label');[...p.querySelectorAll('[data-k]')].forEach(el=>{const lab=el.previousElementSibling,c=document.createElement('div');c.style.cssText='min-width:0'+(el.dataset.k==='P'?';grid-column:1/-1':'');if(lab&&lab.tagName==='LABEL'){lab.style.cssText='display:block;font-size:11px;margin:2px 0';c.append(lab)}el.style.width='100%';el.style.boxSizing='border-box';c.append(el);g.append(c)});
+ const btns=p.querySelector('[data-m]').parentElement;btns.before(g);btns.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px';[...btns.children].forEach(b=>{b.style.margin='0';if(b.dataset.m==='x')b.style.gridColumn='1/-1'});
+ if(S.f[sel].t==='p'){g.append(row('e',sel+1,''));bores(S,M,sel).forEach(({q,j})=>{if(!q.p)g.append(row('i',j,'Ø'+q.d,q))})}}
+const run=()=>{edit();summary()};
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
+const ui=window.bkUI;window.bkUI=()=>{ui&&ui();setTimeout(run,20)};
+})();</script>
 </body></html>
