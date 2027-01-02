@@ -513,7 +513,7 @@ function wBores(list,L,e){let cum=0,pd=1e9;const C=[];
   else if(!c.from){let lg='fa';try{lg=localStorage.getItem('lang')||'fa'}catch(x){}
    e.push(["این سوراخ داخل سوراخ بزرگ‌تری است که قبلاً زده شده؛ قطر بزرگ‌تر بنویس", "ئەم کونە دەکەوێتە ناو کونێکی گەورەتر کە پێشتر لێدراوە؛ تیرەیەکی گەورەتر بنووسە", "This hole lies inside a larger hole already made; enter a larger diameter", "هذا الثقب يقع داخل ثقب أكبر منفَّذ سابقاً؛ أدخل قطراً أكبر", "Это отверстие внутри уже выполненного большего; введите больший диаметр", "Ce trou est à l’intérieur d’un trou plus grand déjà fait ; saisissez un diamètre supérieur", "Diese Bohrung liegt in einer größeren, bereits vorhandenen; größeren Durchmesser eingeben", "この穴は加工済みの大きい穴の内側です。より大きい直径を入力してください", "该孔位于已加工的更大孔内，请输入更大的直径", "Questo foro è dentro un foro più grande già fatto; inserisci un diametro maggiore", "Bu delik önceden açılmış daha büyük deliğin içinde; daha büyük çap girin"][Math.max(0,['fa','ku','en','ar','ru','fr','de','ja','zh','it','tr'].indexOf(lg))])}}
  let z=0;return keep.map(c=>{const o={...c.q,l:c.end-z};if(Math.abs(z-c.from)>1e-9){o.c=0;o.r=0}z=c.end;return o})}
-function wModel(S){const M=wModel0(S);M.bk=window.bkList?window.bkList(S,M):[];return M}
+function wModel(S){const M=wModel0(S);M.bk=window.bkList?window.bkList(S,M):[];const a0=M.bk.length?M.bk[0].a:0;if(window.kwExpand)window.kwExpand(S,M,a0);return M}
 function wModel0(S){const F=S.f,e=[],dl=x=>x.t=='tp'?x.pts[x.pts.length-1].d-x.from:x.t=='ch'?(x.up?2:-2)*x.c:x.t=='r'?(x.up?2:-2)*x.R:0,ab=[];
  F.forEach((x,i)=>{if(x.t=='g')return;
   if(x.t=='p'){const c1=+x.c1||0,c2=+x.c2||0,r1=+x.r1||0,r2=+x.r2||0,k='عنصر '+(i+1)+': ',
@@ -608,7 +608,7 @@ function wModel0(S){const F=S.f,e=[],dl=x=>x.t=='tp'?x.pts[x.pts.length-1].d-x.f
    const sl=st.z1-st.z0,off=q.open?0:(q.off!==''&&q.off!=null?+q.off:Math.min(3,sl*.1)),l=+q.l||(q.open?sl*.8:sl-2*off);
    if(b>=d||t>=d/2){e.push(m+'برای قطر '+d+' بزرگ است');return}
    if(l<(q.open?b/2:b)-1e-9||off+l>sl+1e-9){e.push(m+'طول خار با این پله جور نیست');return}
-   kw.push({z0:st.z0+off,z1:st.z0+off+l,R:d/2,b,t,open:q.open,l,h:std&&std[2]})});
+   kw.push({z0:st.z0+off,z1:st.z0+off+l,R:d/2,b,t,open:q.open,l,h:std&&std[2],cnt:q.cnt,ang:q.ang})});
  return{B,th,gr,rg,L,e,cur,top,chs,rads,angs,marks,steps,bz,bd,bl,bs,bp,lb,kw}}
 const KW=[[8,2,2,1.2],[10,3,3,1.8],[12,4,4,2.5],[17,5,5,3],[22,6,6,3.5],[30,8,7,4],[38,10,8,5],[44,12,8,5],[50,14,9,5.5],[58,16,10,6],[65,18,11,7],[75,20,12,7.5],[85,22,14,9],[95,25,14,9],[110,28,16,10],[130,32,18,11],[150,36,20,12],[170,40,22,13],[200,45,25,15],[230,50,28,17]];
 function kwHW(q,z){const h=q.b/2;if(z<q.z0-1e-9||z>q.z1+1e-9)return 0;let c=0;if(z>q.z1-h)c=z-(q.z1-h);else if(!q.open&&z<q.z0+h)c=q.z0+h-z;return Math.sqrt(Math.max(0,h*h-c*c))}
@@ -655,7 +655,10 @@ function wDraw0(S,M,V,sel,lite){const u=1/V.s,used=M.steps.map(q=>(q.z0+q.z1)/2)
    if(E[0]<L-1e-9)o+=ln(E[0],-E[1],E[0],E[1],1,hd);M.bs.forEach((q,i)=>{o+=ln(q.z0,-q.r,q.z0,q.r,.6,hd);if(q.p)for(const g of[1,-1])o+=ln(q.z0,g*q.d/2,q.z1,g*q.d/2,.6,hd);if(!lite)o+=T(place(q.z0+(q.z1-q.z0)*.75),0,M.lb(q),1)})}
  B.forEach(p=>{const r=wR(t,p.z);o+=ln(p.z,-r,p.z,r,1)});
  M.th.forEach(q=>{const r=(q.d-1.0825*q.P)/2;o+=ln(q.z0,-r,q.z1,-r,1)+ln(q.z0,r,q.z1,r,1)});
- (M.kw||[]).forEach(q=>{if(lite){o+=ln(q.z0,-q.R+q.t,q.z1,-q.R+q.t,1)+ln(q.z0,-q.R,q.z0,-q.R+q.t,1)+ln(q.z1,-q.R,q.z1,-q.R+q.t,1)}else{const P=kwPts(q);for(const g of[1,-1])for(let i=1;i<P.length;i++)o+=ln(P[i-1][0],g*P[i-1][1],P[i][0],g*P[i][1],1.3);for(const i of[0,P.length-1])if(P[i][1]>0)o+=ln(P[i][0],-P[i][1],P[i][0],P[i][1],1.3);o+=T((q.z0+q.z1)/2,-q.b/2-3*u,'KW '+q.b+'×'+(+q.l.toFixed(1))+' t'+q.t)}});
+ (M.kw||[]).forEach(q=>{const P=kwPts(q),ca=Math.cos(q.a),sa=Math.sin(q.a),hid=(lite?ca:sa)<-.1?`stroke-dasharray="${5*u} ${3*u}"`:'',Y=(r,w)=>-(lite?r*sa+w*ca:r*ca-w*sa);
+  for(const r of[q.R,q.R-q.t])for(const g of[1,-1])for(let i=1;i<P.length;i++)o+=ln(P[i-1][0],Y(r,g*P[i-1][1]),P[i][0],Y(r,g*P[i][1]),r==q.R?1.3:1,hid);
+  for(const i of[0,P.length-1])for(const g of[1,-1])o+=ln(P[i][0],Y(q.R,g*P[i][1]),P[i][0],Y(q.R-q.t,g*P[i][1]),1,hid);
+  if(!lite&&!q.k)o+=T((q.z0+q.z1)/2,-q.b/2-3*u,'KW '+q.b+'×'+(+q.l.toFixed(1))+' t'+q.t)});
  o+=ln(-14*u,0,L+14*u,0,1,`stroke-dasharray="${12*u} ${3*u} ${2*u} ${3*u}"`);
  if(!lite){const LB=[];M.rads.forEach(q=>LB.push({c:(q.z0+q.z1)/2,s:'R'+N2(q.R)}));(M.angs||[]).forEach(q=>LB.push({c:(q.z0+q.z1)/2,s:N2(q.a)+'°'}));M.chs.forEach(q=>LB.push({c:(q.z0+q.z1)/2,s:N2(q.c)+'×45°'}));M.th.forEach(q=>LB.push({c:(q.z0+q.z1)/2,s:'M'+N2(q.d)+'×'+N2(q.P)}));
  const pl=[];LB.forEach(q=>{let lv=0;const w=q.s.length*6.2*u;while(pl.some(p=>p.l==lv&&Math.abs(p.c-q.c)<(p.w+w)/2+3*u))lv++;q.l=lv;pl.push({c:q.c,w,l:lv})});
@@ -705,13 +708,13 @@ function w3d(S,M,x,y,w,h,O){const t=wTg(M),L=M.L,bd=M.bd?M.bd/2:0,bl=M.bl,E=[],I
   for(let i=0;i<n;i++){const u=[a[0]+(b[0]-a[0])*i/n,a[1]],v=[a[0]+(b[0]-a[0])*(i+1)/n,a[1]],s=[u,v];s.g=g;s.tri=tri;s.in=q.to>q.r;s.sa=s.sb=false;F.push(s)}});
  const K=M.kw||[];if(K.length){const G=[];F.forEach(e=>{const[a,b]=e,flat=Math.abs(a[1]-b[1])<1e-6;
   if(e.g){G.push(e);return}
-  const cut=(z,th,r)=>{let o=r;for(const q of K){const d=w3def(),f=th-Math.atan2(-d[2][2],-d[2][1])-.35,c=Math.cos(f),w=kwHW(q,z);if(w&&c>0&&r<=q.R+1e-6&&Math.abs(q.R*Math.sin(f))<w)o=Math.min(o,(q.R-q.t)/c)}return o};
+  const cut=(z,th,r)=>{let o=r;for(const q of K){const f=th-q.a,c=Math.cos(f),w=kwHW(q,z);if(w&&c>0&&r<=q.R+1e-6&&Math.abs(q.R*Math.sin(f))<w)o=Math.min(o,(q.R-q.t)/c)}return o};
   let zs=[a[0],b[0]];if(flat)K.forEach(q=>{if(Math.abs(q.R-a[1])<1e-4){const lo=Math.min(a[0],b[0]),hi=Math.max(a[0],b[0]),z0=Math.max(lo,q.z0),z1=Math.min(hi,q.z1);if(z1>z0)for(let i=0;i<=20;i++){const z=z0+(z1-z0)*(1-Math.cos(Math.PI*i/20))/2;zs.push(z)}zs.push(z0-1e-4,z1+1e-4)}});
   zs=[...new Set(zs.filter(z=>z>=Math.min(a[0],b[0])-1e-9&&z<=Math.max(a[0],b[0])+1e-9))].sort((x,y)=>a[0]<=b[0]?x-y:y-x);
   if(!flat){const s=[a,b];if(K.some(q=>Math.abs(a[0]-q.z0)<1e-6&&Math.abs(b[0]-q.z0)<1e-6&&q.open)){s.g=cut;s.sa=e.sa;s.sb=e.sb;s.kw=1}else{s.sa=e.sa;s.sb=e.sb}G.push(s);return}
   for(let i=1;i<zs.length;i++){const s=[[zs[i-1],a[1]],[zs[i],a[1]]];s.sa=i==1&&e.sa;s.sb=i==zs.length-1&&e.sb;if(K.some(q=>Math.abs(q.R-a[1])<1e-4&&(zs[i-1]+zs[i])/2>q.z0&&(zs[i-1]+zs[i])/2<q.z1)){s.g=cut;s.kw=1}G.push(s)}});
   F.length=0;F.push(...G)}
-  if(IK.length){const G=[];F.forEach(e=>{if(e.g){G.push(e);return}const[a,b]=e,lo=Math.min(a[0],b[0]),hi=Math.max(a[0],b[0]);
+  if(IK.length){const G=[];F.forEach(e=>{if(e.g){const g0=e.g;if(Math.abs(e[0][0]-e[1][0])<1e-6)e.g=(z,th,r)=>window.bkSlot(IK,z,th,g0(z,th,r));G.push(e);return}const[a,b]=e,lo=Math.min(a[0],b[0]),hi=Math.max(a[0],b[0]);
    let zs=[a[0],b[0]];if(Math.abs(a[1]-b[1])<1e-6)IK.forEach(q=>zs.push(q.z0-1e-4,q.z0,q.z1,q.z1+1e-4));
    zs=[...new Set(zs.filter(z=>z>=lo-1e-9&&z<=hi+1e-9))].sort((x,y)=>a[0]<=b[0]?x-y:y-x);
    const parts=zs.length>2?zs.slice(1).map((z,i)=>[[zs[i],a[1]],[z,a[1]]]):[[a,b]];
@@ -817,7 +820,7 @@ function wDxf(M){const o=wDxf0(M),H=(window.FHA||[]).map(h=>h.z>=M.L-1e-6?{...h,
 function wDxf0(M){if(!(M.L>0))return['0','SECTION','2','ENTITIES','0','ENDSEC','0','EOF'].join('\n');const t=wTg(M),E=[],f=n=>(+n).toFixed(4),Ln=(a,b,c,d,ly)=>E.push(['0','LINE','8',ly,'10',f(a),'20',f(b),'30','0','11',f(c),'21',f(d),'31','0'].join('\n'));
  for(let i=1;i<t.length;i++){const a=t[i-1],b=t[i];if(Math.abs(a[0]-b[0])<1e-9&&Math.abs(a[1]-b[1])<1e-9)continue;Ln(-a[0],a[1],-b[0],b[1],'OUTLINE');Ln(-a[0],-a[1],-b[0],-b[1],'OUTLINE')}
  const e=t[0],l=t[t.length-1];Ln(-e[0],e[1],-e[0],-e[1],'OUTLINE');Ln(-l[0],l[1],-l[0],-l[1],'OUTLINE');
- M.B.forEach(p=>{const r=wR(t,p.z);Ln(-p.z,-r,-p.z,r,'EDGES')});Ln(14,0,-M.L-14,0,'CENTER');(M.kw||[]).forEach(q=>{const P=kwPts(q);for(const g of[1,-1])for(let i=1;i<P.length;i++)Ln(-P[i-1][0],g*P[i-1][1],-P[i][0],g*P[i][1],'0');for(const i of[0,P.length-1])if(P[i][1]>0)Ln(-P[i][0],P[i][1],-P[i][0],-P[i][1],'0')});
+ M.B.forEach(p=>{const r=wR(t,p.z);Ln(-p.z,-r,-p.z,r,'EDGES')});Ln(14,0,-M.L-14,0,'CENTER');(M.kw||[]).forEach(q=>{const P=kwPts(q),ca=Math.cos(q.a),sa=Math.sin(q.a),Y=(r,w)=>r*ca-w*sa,ly=sa<-.1?'HIDDEN':'0';for(const r of[q.R,q.R-q.t])for(const g of[1,-1])for(let i=1;i<P.length;i++)Ln(-P[i-1][0],Y(r,g*P[i-1][1]),-P[i][0],Y(r,g*P[i][1]),ly);for(const i of[0,P.length-1])for(const g of[1,-1])Ln(-P[i][0],Y(q.R,g*P[i][1]),-P[i][0],Y(q.R-q.t,g*P[i][1]),ly)});
  if(M.bd){const P=M.bp,E=P[P.length-1];for(const g of[1,-1])for(let i=1;i<P.length;i++)Ln(-P[i-1][0],g*P[i-1][1],-P[i][0],g*P[i][1],'HIDDEN');if(E[0]<M.L-1e-9)Ln(-E[0],E[1],-E[0],-E[1],'HIDDEN');M.bs.forEach(q=>{Ln(-q.z0,q.r,-q.z0,-q.r,'HIDDEN');if(q.p)for(const g of[1,-1])Ln(-q.z0,g*q.d/2,-q.z1,g*q.d/2,'HIDDEN')})}
  return['0','SECTION','2','HEADER','9','$INSUNITS','70','4','0','ENDSEC','0','SECTION','2','ENTITIES',...E,'0','ENDSEC','0','EOF'].join('\n')}
 function wPdf(j,w,h,fl){const te=new TextEncoder(),parts=[],off=[];let n=0;const add=x=>{const b=typeof x=='string'?te.encode(x):x;parts.push(b);n+=b.length},
@@ -860,7 +863,7 @@ function prog(m,bar){
  <div style="display:flex;gap:6px;margin-top:6px"><button class="btn" id="wclr" style="color:#e5484d;font-size:15px;padding:8px 14px">🔄 ریست</button></div><div id="wmsg" style="color:#e5484d;font-size:12px"></div>
  <details style="margin-top:6px"><summary>ابزارهای بیشتر</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${Object.keys(DF).filter(k=>k!='p').map(k=>`<button class="btn" data-a="${k}">+ ${DF[k][0]}</button>`).join('')}</div></details></div>
  <div class="box"><div id="wcv" style="touch-action:none;height:${H}px;border:1px solid var(--mu,#888);border-radius:8px;overflow:hidden"></div>
- <div style="display:flex;gap:6px;margin-top:6px"><button class="btn" id="wz0">⌂ کل قطعه</button><button class="btn" id="wz1">＋</button><button class="btn" id="wz2">－</button></div><div id="wspb" style="display:none;gap:6px;margin-top:8px;align-items:stretch"><select id="wsf" style="width:92px"><option value="pdf">PDF</option><option value="png">PNG</option><option value="jpg">JPG</option><option value="svg">SVG</option></select><button class="btn" id="wsp" style="flex:1;margin:0">💾 ذخیره نقشه — انتخاب محل</button></div><div id="wtb" style="display:grid;grid-template-columns:1fr 1fr 1fr;font-size:11px;margin-top:8px"></div>
+ <div style="display:flex;gap:6px;margin-top:6px"><button class="btn" id="wz0">⌂ کل قطعه</button><button class="btn" id="wz1">＋</button><button class="btn" id="wz2">－</button></div><div id="wspb" style="display:none;gap:6px;margin-top:8px;align-items:stretch"><select id="wsf" style="width:92px"><option value="pdf">PDF</option><option value="png">PNG</option><option value="jpg">JPG</option><option value="svg">SVG</option><option value="dxf">DXF (AutoCAD)</option></select><button class="btn" id="wsp" style="flex:1;margin:0">💾 ذخیره نقشه — انتخاب محل</button></div><div id="wtb" style="display:grid;grid-template-columns:1fr 1fr 1fr;font-size:11px;margin-top:8px"></div>
 </div>
  <details class="box" id="wfd"><summary style="cursor:pointer;font-size:15px;padding:2px 0"><b>💾 ذخیره و چاپ نقشه</b> <span style="font-size:11px;color:var(--mu)">PDF · JPG · PNG · SVG · DXF · چاپ · پروژه</span></summary><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><button class="btn" data-x="pdf">PDF</button><button class="btn" data-x="jpg">JPG</button><button class="btn" data-x="png">PNG</button><button class="btn" data-x="svg">SVG</button><button class="btn" data-x="dxf">DXF (اتوکد)</button><button class="btn" data-x="prev">👁 پیش‌نمایش برگه</button><button class="btn" data-x="print">🖨 چاپ</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><button class="btn" data-x="proj">📁 ذخیره پروژه (.json)</button><button class="btn" data-x="open">📂 باز کردن پروژه</button><input type="file" id="wfi" accept=".json,application/json" style="display:none"></div><div style="font-size:11px;color:var(--mu);margin-top:6px">PDF و عکس‌ها با کیفیت حدود ۳۵۰ dpi (A4) ساخته می‌شوند. «چاپ» و «SVG» برداری‌اند و در هر اندازه تیز می‌مانند. نقشه‌ی کامل یا ناقص، هر دو قابل ذخیره‌اند؛ با «ذخیره پروژه» بعداً می‌توانی ادامه بدهی.</div><div id="wxm" style="font-size:12px;margin-top:4px"></div></details>
  <details class="box" id="wsd"><summary style="cursor:pointer;font-size:15px;padding:2px 0"><b>🪜 پله‌ها</b> <span id="wsn" style="font-size:12px;color:var(--mu)"></span></summary><div id="wl" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px"></div><div id="wp"></div></details>
@@ -870,7 +873,7 @@ function prog(m,bar){
  let v3=null;
  const wv=$('#wcv'),sv=()=>{try{localStorage.wS4=JSON.stringify(S)}catch(e){}},
  fit=()=>{W=wv.clientWidth||300;const dm=Math.max(...M.B.map(p=>p.d)),s=Math.min((W-90)/Math.max(M.L,1),(H-110)/dm);V.s=s;V.x=45+M.L*s;V.y=H/2+22},
- draw=(f)=>{{const k=$('#kwls');if(k){k.innerHTML='';(S.kw||[]).forEach((q,i)=>{const b=document.createElement('button');b.className='btn';b.style.cssText='width:auto;margin:0;font-size:12px;padding:6px 10px';b.textContent='✕ '+(i+1)+') #'+q.n+' '+(q.open?'باز':'بسته')+(q.b?' b'+q.b:'')+(q.l?' L'+q.l:'');b.onclick=()=>{S.kw.splice(i,1);draw()};k.append(b)})}}{const h=$('#bsl2');if(h){h.innerHTML='';(S.bs||[]).forEach((q,i)=>{const b=document.createElement('button');b.className='btn';b.style.cssText='width:auto;margin:0;font-size:12px;padding:6px 10px;direction:ltr';b.textContent=(i+1)+') '+(q.p?'M'+q.d+'×'+q.p:'Ø'+q.d)+(q.l?' L'+q.l:'')+(q.c?' C'+q.c:'')+(q.r?' R'+q.r:'')+(q.rb?' R'+q.rb:'')+' ✕';b.onclick=()=>{S.bs.splice(i,1);draw()};h.append(b)})}}M=wModel(S);window.cadS=S;window.cadM=M;window.bkUI&&window.bkUI();if(f)fit();sv();
+ draw=(f)=>{{const k=$('#kwls');if(k){k.innerHTML='';(S.kw||[]).forEach((q,i)=>{const b=document.createElement('button');b.className='btn';b.style.cssText='width:auto;margin:0;font-size:12px;padding:6px 10px';b.textContent='✕ '+(i+1)+') '+(q.cnt>1?q.cnt+'× ':'')+'#'+q.n+' '+(q.open?'باز':'بسته')+(q.b?' b'+q.b:'')+(q.l?' L'+q.l:'');b.onclick=()=>{S.kw.splice(i,1);draw()};k.append(b)})}}{const h=$('#bsl2');if(h){h.innerHTML='';(S.bs||[]).forEach((q,i)=>{const b=document.createElement('button');b.className='btn';b.style.cssText='width:auto;margin:0;font-size:12px;padding:6px 10px;direction:ltr';b.textContent=(i+1)+') '+(q.p?'M'+q.d+'×'+q.p:'Ø'+q.d)+(q.l?' L'+q.l:'')+(q.c?' C'+q.c:'')+(q.r?' R'+q.r:'')+(q.rb?' R'+q.rb:'')+' ✕';b.onclick=()=>{S.bs.splice(i,1);draw()};h.append(b)})}}M=wModel(S);window.cadS=S;window.cadM=M;window.bkUI&&window.bkUI();if(f)fit();sv();
   const emp=!S.f.length,e=emp?[]:M.e,ok=S.f.every(x=>Object.values(x).every(v=>typeof v=='string'||isFinite(v)));
   setTimeout(()=>v3&&v3());
    wv.innerHTML=pvw&&!emp?'<div style="background:#fff;color:#000;height:100%;overflow:auto">'+wSheet(san(),wModel(san()),M.e.length>0).svg.replace('width="297mm" height="210mm"','width="100%"')+'</div>':emp?'<div style="padding:40px 16px;text-align:center;color:var(--mu)">قطعه خالی است. از بالا طول (خط افقی) و قطر (خط عمودی) اولین پله را بنویس و «افزودن پله» بزن.</div>':ok&&M.B.length&&M.L>0?wDraw(S,M,V,sel>=0?{i:sel}:null):'';
@@ -917,8 +920,11 @@ function prog(m,bar){
  $('#wic').onclick=()=>{ins=null;insUI();stt()};
  m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>en(b.dataset.e));
  [['wh','h'],['wc1','c'],['wr1','r1'],['wr2','r2'],['wan','a'],['wvd','v'],['wth','t']].forEach(([id,k])=>{$('#'+id).onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();en(k)}}});
+ window.cadState=()=>{const o={...S};delete o.r3;return JSON.stringify({S:o,pd,sel,ins,F:window.FHA||[]})};
+ window.cadBack=j=>{const o=JSON.parse(j),r3=S.r3;Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,o.S);if(r3)S.r3=r3;pd=o.pd;sel=o.sel<S.f.length?o.sel:-1;ins=o.ins;window.FHA=o.F;
+  ['wh','wc1','wr1','wr2','wan','wvd','wth','bsd','bsl','bsc','bsr','bsb'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});Object.keys(fills).forEach(k=>{const e=$('#'+fills[k]);if(e)e.value=S[k]==null?'':S[k]});msg();insUI();list();draw(1);stt()};
  let rt=0;$('#wclr').onclick=()=>{const b=$('#wclr');if(!rt){rt=setTimeout(()=>{rt=0;b.textContent='🔄 ریست'},3000);b.textContent='مطمئنی؟ دوباره بزن';return}
-  clearTimeout(rt);rt=0;b.textContent='🔄 ریست';delete S.r3;S.f=[];S.kw=[];S.bk=[];S.bs=[];S.bd=0;S.bl=0;['bsd','bsl','bsc','bsr','bsb'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});S.D=50;$('#wD').value=50;sel=-1;ins=null;insUI();pd={l:null,c1:0,c2:0,r1:0,r2:0,a1:0,a2:0};['wh','wc1','wr1','wr2','wan','wvd','wth'].forEach(i=>$('#'+i).value='');msg();wv.innerHTML='';$('#wc').value='';$('#we').innerHTML='';$('#wp').innerHTML='';V.x=0;V.y=0;V.s=1;pts.clear();const r0=document.querySelector('input[name=wcp]');if(r0)r0.checked=true;list();draw(1);stt()};
+  clearTimeout(rt);rt=0;b.textContent='🔄 ریست';delete S.r3;delete S.kwAng;delete S.bkAng;S.f=[];S.kw=[];S.bk=[];S.bs=[];S.bd=0;S.bl=0;['bsd','bsl','bsc','bsr','bsb'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});S.D=50;$('#wD').value=50;sel=-1;ins=null;insUI();pd={l:null,c1:0,c2:0,r1:0,r2:0,a1:0,a2:0};['wh','wc1','wr1','wr2','wan','wvd','wth'].forEach(i=>$('#'+i).value='');msg();wv.innerHTML='';$('#wc').value='';$('#we').innerHTML='';$('#wp').innerHTML='';V.x=0;V.y=0;V.s=1;pts.clear();const r0=document.querySelector('input[name=wcp]');if(r0)r0.checked=true;list();draw(1);stt()};
  m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{draw();const t=b.dataset.a,d=M.cur||S.D,x=t=='c'?{t,d,l:20}:t=='th'?{t,d:Math.min(d,30),l:20,P:2}:t=='t'?{t,d1:d,d2:d+10,l:20}:t=='ch'?{t,c:1,up:0}:t=='r'?{t,R:3,cv:1,up:0}:{t,z:Math.max(0,M.L-10),w:3,dg:Math.max(1,d-6)};
   S.f.push(x);sel=S.f.length-1;list();draw()});
  const pts=new Map();let mv=0;
@@ -929,7 +935,7 @@ function prog(m,bar){
  wv.onpointerup=e=>{if(pts.size==1&&mv<6){const r=wv.getBoundingClientRect(),z=(V.x-(e.clientX-r.left))/V.s,g=M.rg.find(q=>q.g&&z>=q.z0-3/V.s&&z<=q.z1+3/V.s)||M.rg.find(q=>z>=q.z0&&z<=q.z1);pick(g?g.i:-1)}pts.delete(e.pointerId)};
  wv.onpointercancel=e=>pts.delete(e.pointerId);
  wv.onwheel=e=>{e.preventDefault();const r=wv.getBoundingClientRect();zoom(e.deltaY<0?1.25:.8,e.clientX-r.left,e.clientY-r.top)};
- $('#wsp').onclick=async()=>{const t=$('#wsf').value,mt={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml'}[t];pickH=null;
+ $('#wsp').onclick=async()=>{const t=$('#wsf').value,mt={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',dxf:'application/dxf'}[t];pickH=null;
   if(window.showSaveFilePicker&&!/Android|iPhone|iPad/i.test(navigator.userAgent)&&!window.Capacitor){try{pickH=await showSaveFilePicker({suggestedName:nm()+'.'+t,types:[{description:t.toUpperCase(),accept:{[mt]:['.'+t]}}]})}catch(e){if(e.name=='AbortError')return;pickH=null}}
   $('#wfd').open=true;ex(t)};
  $('#wz0').onclick=()=>draw(1);$('#wz1').onclick=()=>zoom(1.5,W/2,H/2);$('#wz2').onclick=()=>zoom(1/1.5,W/2,H/2);
@@ -940,14 +946,14 @@ function prog(m,bar){
    (S.bs=S.bs||[]).push({d,p,l:num($('#bsl').value),c:num($('#bsc').value),r:num($('#bsr').value),rb:num($('#bsb').value)});
    ['bsd','bsl','bsc','bsr','bsb'].forEach(i=>$('#'+i).value='');draw()};
   $('#kwadd').onclick=()=>{const num=id=>+$(id).value.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٫,\/]/g,'.')||0;
-   (S.kw=S.kw||[]).push({n:num('#kwn')||1,open:$('#kwo').value=='1',b:num('#kwb'),t:num('#kwt'),l:num('#kwl'),off:$('#kwf').value.trim()===''?'':num('#kwf')});
+   (S.kw=S.kw||[]).push({n:num('#kwn')||1,open:$('#kwo').value=='1',b:num('#kwb'),t:num('#kwt'),l:num('#kwl'),off:$('#kwf').value.trim()===''?'':num('#kwf'),cnt:num('#kwcnt'),ang:num('#kwang')});
    ['#kwt','#kwl','#kwf'].forEach(i=>$(i).value='');draw()};
   $('#wcp').onclick=()=>{$('#wc').select();try{document.execCommand('copy')}catch(e){}};
  const exm=(t,ok)=>{const e=$('#wxm');e.textContent=t||'';if(e.style)e.style.color=ok?'#2a9d4a':'#e5484d'},warn=()=>wn?' — توجه: '+wn:'';let wn='',pickH=null;
  const bk=(b,n)=>{const m=$('#wxm'),u=URL.createObjectURL(b),a=document.createElement('a');setTimeout(()=>URL.revokeObjectURL(u),900000);a.href=u;a.target='_blank';a.download=n;a.textContent='اگر ذخیره نشد، اینجا بزن تا فایل باز شود: '+n;a.style.cssText='display:block;margin-top:8px;padding:10px;border:1px solid currentColor;border-radius:8px;text-align:center';m.appendChild(a)},
  dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove()},4000);exm('فایل '+n+' ساخته شد و در پوشه‌ی دانلودها ذخیره می‌شود'+warn(),1);bk(b,n)},
  b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(b)}),
- sv2=async(b,n)=>{if(pickH){const h=pickH;pickH=null;try{const w=await h.createWritable();await w.write(b);await w.close();exm('فایل '+n+' در محلی که انتخاب کردی ذخیره شد',1)}catch(e){exm('ذخیره نشد: '+(e&&e.message||e))}return}
+ sv2=async(b,n)=>{if(!pickH&&window.savedMsg){const k=await window.savedMsg(b,n);if(k!==null){if(k)exm(k+warn(),1);return}}if(pickH){const h=pickH;pickH=null;try{const w=await h.createWritable();await w.write(b);await w.close();exm('فایل '+n+' در محلی که انتخاب کردی ذخیره شد',1)}catch(e){exm('ذخیره نشد: '+(e&&e.message||e))}return}
   const cp=window.Capacitor&&window.Capacitor.Plugins,cap=!!(cp&&cp.Filesystem&&cp.Share),f=new File([b],n,{type:b.type}),web=!!(navigator.canShare&&navigator.canShare({files:[f]})),
    mob=/Android|iPhone|iPad/i.test(navigator.userAgent)||!!window.Capacitor;
    if(window.Capacitor){const m=$('#wxm');
@@ -2286,7 +2292,7 @@ function svg(M){const{x,y,t,d,r,c,ex,ey}=M,u=Math.max(x,y)/100,g=10*u,V=y+g*1.6,
 function dxf(M){let o='0\nSECTION\n2\nENTITIES\n';const P=(...a)=>o+=a.join('\n')+'\n',Ln=(a,b,c,e)=>P(0,'LINE',8,0,10,a,20,b,11,c,21,e),Ar=(a,b,r,s,e)=>P(0,'ARC',8,0,10,a,20,b,40,r,50,s,51,e),Ci=(a,b,r)=>P(0,'CIRCLE',8,0,10,a,20,b,40,r),{x,y,r,d,c}=M;
  if(M.K){M.out.forEach((q,i)=>{const n=M.out[(i+1)%M.out.length];Ln(q[0],q[1],n[0],n[1])})}else if(M.cut){if(M.wl)Ln(M.wl,M.wy,M.wl,y-M.wy);if(M.wr)Ln(x-M.wr,M.wy,x-M.wr,y-M.wy);if(M.wy){Ln(M.wl,M.wy,x-M.wr,M.wy);Ln(M.wl,y-M.wy,x-M.wr,y-M.wy)}}Ln(r,0,x-r,0);Ln(x,r,x,y-r);Ln(x-r,y,r,y);Ln(0,y-r,0,r);if(r){Ar(r,r,r,180,270);Ar(x-r,r,r,270,360);Ar(x-r,y-r,r,0,90);Ar(r,y-r,r,90,180)}
  M.pts.forEach(([a,b])=>Ci(a,b,M.m?d*.42:d/2));if(c>0)Ci(x/2,y/2,c/2);return o+'0\nENDSEC\n0\nEOF\n'}
-async function save(blob,name){const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name=='AbortError')return}
+async function save(blob,name){if(window.savedMsg&&await window.savedMsg(blob,name)!==null)return;const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name=='AbortError')return}
  const C=window.Capacitor&&Capacitor.Plugins;if(C&&C.Filesystem){const data=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(blob)});await C.Filesystem.writeFile({path:'MachinistCAD/'+name,data,directory:'DOCUMENTS',recursive:true});return alert('Documents/MachinistCAD/'+name)}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
 const det=document.createElement('details');det.id='sqbox';det.style.cssText='margin:10px 0;border:1px solid #d9d6ee;border-radius:14px;padding:12px;background:#fff;color:#111';
@@ -2392,7 +2398,7 @@ cv.onpointermove=e=>{if(!a)return;const n=(tool=='line'||tool=='dim')?endPt(a,ra
 cv.onpointerup=()=>{if(a&&b&&Math.hypot(b[0]-a[0],b[1]-a[1])>12){const o={k:tool,a,b};if(tool=='dim'){o.v=prompt(T('ask'))||''}snap();list.push(o)}a=b=null;keep()};
 cv.onpointercancel=()=>{a=b=null;paint()};
 file.onchange=()=>{const f=file.files[0];if(!f)return;const im=new Image();im.onload=()=>{img=im;show=true;cv.height=Math.round(1000*im.height/im.width);list=[];paint();setTimeout(auto,50)};im.src=URL.createObjectURL(f);file.value=''};
-async function save(){sel.clear();paint(false);cv.toBlob(async bl=>{paint();const f=new File([bl],'sketch.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name=='AbortError')return}
+async function save(){sel.clear();paint(false);cv.toBlob(async bl=>{paint();if(window.savedMsg&&await window.savedMsg(bl,'sketch.png')!==null)return;const f=new File([bl],'sketch.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name=='AbortError')return}
  const C=window.Capacitor&&Capacitor.Plugins;if(C&&C.Filesystem){const data=cv.toDataURL().split(',')[1];await C.Filesystem.writeFile({path:'MachinistCAD/sketch.png',data,directory:'DOCUMENTS',recursive:true});return alert('Documents/MachinistCAD/sketch.png')}
  const l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download='sketch.png';l.click()})}
 function build(){lang=localStorage.getItem('lang')||'fa';const B=(k,l=T(k))=>`<button type="button" class="btn" data-s="${k}" style="margin:0;font-size:13px;padding:9px 4px">${l}</button>`;
@@ -2740,7 +2746,7 @@ const cv=d.querySelector('canvas');let last=null;
 cv.onpointerdown=e=>{last=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointerup=cv.onpointercancel=()=>last=null;
 cv.onpointermove=e=>{if(!last)return;ry+=(e.clientX-last[0])*.01;rx=Math.max(-1.4,Math.min(1.4,rx+(e.clientY-last[1])*.01));last=[e.clientX,e.clientY];spin(d)};
 d.querySelector('.sv').onclick=async()=>{const c=(x,y,r)=>`0\nCIRCLE\n8\n0\n10\n${f(x)}\n20\n${f(y)}\n40\n${f(r)}\n`,txt='0\nSECTION\n2\nENTITIES\n'+c(0,0,S.D/2)+all().map(h=>c(h.x,h.y,h.r)).join('')+'0\nENDSEC\n0\nEOF\n';
-const file=new File([txt],'face-holes.dxf',{type:'application/dxf'});
+const file=new File([txt],'face-holes.dxf',{type:'application/dxf'});if(window.savedMsg&&await window.savedMsg(file,'face-holes.dxf')!==null)return;
 try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
 const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove()};
 const ap=document.createElement('button'),rm=document.createElement('button'),msg=document.createElement('div');
@@ -3105,21 +3111,26 @@ function one(q,M){const s=(M.bs||[])[q.n];if(!s)return'e0';if(s.p)return'e2';
  if(!(b>0&&t>0&&b<2*R&&Math.hypot(R+t,b/2)<out-.5))return'e1';
  return{z0,z1,R,b,t}}
 const holes=()=>(window.FHA||[]).filter(h=>Math.hypot(h.x,h.y)>.5);
+const best=(n,step)=>{const A=holes().map(h=>Math.atan2(h.x,h.y)*180/Math.PI);if(!A.length)return 0;let bs=-1,ba=0;for(let a=0;a<360;a++){let m=45;for(let k=0;k<n;k++)for(const h of A){let d=Math.abs(a+k*step-h)%360;d=Math.min(d,360-d);if(d<m)m=d}if(m>bs+.01){bs=m;ba=a}}return ba};
 const ang=()=>{const A=holes().map(h=>(Math.atan2(h.x,h.y)*180/Math.PI+360)%360).sort((a,b)=>a-b);if(!A.length)return 0;
  const dist=(a,b)=>{const d=Math.abs(a-b)%360;return Math.min(d,360-d)};
  const C=A.flatMap(a=>[(a+45)%360,(a+315)%360]).filter(c=>A.every(a=>dist(a,c)>=44.5)).sort((a,b)=>dist(a,0)-dist(b,0)||a-b);
  if(C.length)return C[0];
  const G=A.map((a,i)=>{const g=((A[(i+1)%A.length]-a+360)%360)||360;return{g,m:(a+g/2)%360}}).sort((a,b)=>Math.abs(a.g-b.g)>.5?b.g-a.g:dist(a.m,0)-dist(b.m,0));
  return G[0].m};
-window.bkList=(S,M)=>{const deg=ang(),a=deg*Math.PI/180;return(S.bk||[]).map(q=>one(q,M)).filter(q=>typeof q=='object').map(q=>({...q,a,deg:+deg.toFixed(1),
- hit:holes().some(h=>{const u=h.x*Math.sin(a)+h.y*Math.cos(a),v=h.x*Math.cos(a)-h.y*Math.sin(a);return Math.hypot(u-Math.max(0,Math.min(u,q.R+q.t)),v-Math.max(-q.b/2,Math.min(v,q.b/2)))<h.r})}))};
+window.bkList=(S,M)=>{const L=(S.bk||[]).map(q=>one(q,M)&&{src:q,r:one(q,M)}).filter(x=>x&&typeof x.r=='object');if(!L.length)return[];
+ const f=L[0].src,deg=(+f.cnt>1)?best(+f.cnt,+f.ang||360/f.cnt):ang();let single=0;const out=[];
+ for(const{src,r}of L){const n=Math.min(36,Math.max(1,Math.round(+src.cnt||1))),offs=n>1?Array.from({length:n},(_,k)=>k*(+src.ang||360/n)):[(single++)*(+src.ang||S.bkAng||S.kwAng||180)];
+  if(window.kwClash(offs,r.b,r.R)){(M.e||[]).push(window.kwClashMsg());continue}
+  offs.forEach((o,k)=>{const d=(((deg+o)%360)+360)%360,a=d*Math.PI/180;out.push({...r,k,a,deg:+d.toFixed(1),hit:holes().some(h=>{const u=h.x*Math.sin(a)+h.y*Math.cos(a),v=h.x*Math.cos(a)-h.y*Math.sin(a);return Math.hypot(u-Math.max(0,Math.min(u,r.R+r.t)),v-Math.max(-r.b/2,Math.min(v,r.b/2)))<h.r})})})}
+ return out};
 window.bkSlot=(K,z,th,r)=>{let o=r;for(const q of K){if(z<q.z0-1e-6||z>q.z1+1e-6||r<q.R-1e-3||r>=q.R+q.t)continue;
  const c=Math.cos(th-q.a),s=Math.abs(Math.sin(th-q.a));if(c<=0)continue;const v=Math.min((q.R+q.t)/c,s>1e-9?q.b/2/s:1e9);if(v>q.R)o=Math.max(o,v)}return o};
 const U=()=>{const h=document.getElementById('bsl2');if(!h)return;let d=document.getElementById('bkbox');const S=window.cadS,M=window.cadM;if(!S||!M)return;
  if(!d){d=document.createElement('div');d.id='bkbox';d.style.cssText='border:1px solid #2aa8ff;border-radius:10px;padding:8px;margin:8px 0';
   const F=(lab,el)=>`<label style="display:block;font-size:12px;min-width:0">${lab}${el}</label>`,st='style="width:100%;box-sizing:border-box;min-height:40px;text-align:center"';
   d.innerHTML=`<b>${T('h')}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0">${F(T('s'),`<select id="bkn" ${st}></select>`)}${F(T('b'),`<select id="bkb" ${st} dir="ltr">${D.map(x=>`<option value="${x[1]}">${x[1]}</option>`).join('')}<option value="0">${T('c')}</option></select>`)}${F('b (mm)',`<input id="bkc" inputmode="decimal" ${st}>`)}${F(T('t')+' (mm)',`<input id="bkt" inputmode="decimal" ${st}>`)}</div>${F(T('n'),`<input id="bkl" inputmode="decimal" ${st}>`)}<div id="bkinfo" dir="ltr" style="text-align:center;font-weight:700;padding:6px"></div><button type="button" class="btn" id="bkgo" style="margin:0;width:100%">${T('g')}</button><div id="bkmsg" style="color:#d33;font-size:13px"></div><div id="bkls" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>`;
-  (document.getElementById('bore2box')||h).after(d);
+  (document.getElementById('kwadd')?.closest('details')||h.parentElement).append(d);
   const $=i=>d.querySelector('#'+i);
   const info=()=>{const s=(window.cadM.bs||[])[+$('bkn').value],b=num($('bkc').value),t=num($('bkt').value);$('bkinfo').textContent=s&&b&&t?`Ø${s.d} · b ${b} × t2 ${t} → ${+(s.d+t).toFixed(2)}`:''};
   const std=()=>{const b=+$('bkb').value,x=D.find(x=>x[1]===b);$('bkc').readOnly=!!x;if(x){$('bkc').value=b;$('bkt').value=x[2]}info()};
@@ -3127,15 +3138,15 @@ const U=()=>{const h=document.getElementById('bsl2');if(!h)return;let d=document
   d.addEventListener('input',e=>{e.stopPropagation();$('bkmsg').textContent='';if(e.target.id==='bkn')auto();else if(e.target.id==='bkb')std();else info()});
   d.addEventListener('change',e=>e.stopPropagation());
   d._auto=auto;
-  $('bkgo').onclick=()=>{const q={n:+$('bkn').value,b:num($('bkc').value),t:num($('bkt').value),l:num($('bkl').value)},r=one(q,window.cadM);
+  $('bkgo').onclick=()=>{const q={n:+$('bkn').value,b:num($('bkc').value),t:num($('bkt').value),l:num($('bkl').value),cnt:num($('bkcnt')?.value||''),ang:num($('bkang')?.value||'')},r=one(q,window.cadM);
    if(typeof r=='string'){$('bkmsg').textContent=T(r);return}
-   const S=window.cadS;S.bk=(S.bk||[]).filter(o=>o.n!==q.n);S.bk.push(q);$('bkmsg').textContent='';window.cadDraw()};
+   const S=window.cadS;S.bk=S.bk||[];const same=S.bk.filter(o=>o.n===q.n);if(q.cnt>1||same.some(o=>o.cnt>1))S.bk=S.bk.filter(o=>o.n!==q.n);else if(same.length>1)S.bk.splice(S.bk.indexOf(same[1]),1);S.bk.push(q);$('bkmsg').textContent='';window.cadDraw()};
  }
  const $=i=>d.querySelector('#'+i),bs=M.bs||[],sig=bs.map((q,i)=>`${i+1}) ${q.p?'M':'Ø'}${q.d} · ${+(q.z1-q.z0).toFixed(2)}`);
  if($('bkn').dataset.s!==sig.join('|')){const old=+$('bkn').value||0;$('bkn').dataset.s=sig.join('|');$('bkn').innerHTML=sig.map((t,i)=>`<option value="${i}" dir="ltr">${t}</option>`).join('');$('bkn').value=bs[old]?old:0;d._auto()}
  $('bkls').innerHTML='';(S.bk||[]).forEach((q,i)=>{const r=one(q,M),c=document.createElement('button');c.type='button';c.dir='ltr';c.className='btn';c.style.cssText='width:auto;margin:0;font-size:12px;padding:6px 10px';
-  c.textContent=`${q.n+1}) b${q.b} t2 ${q.t}${q.l?' L'+q.l:''}${typeof r=='string'?' ⚠':''} ✕`;c.title=typeof r=='string'?T(r):'';c.onclick=()=>{S.bk.splice(i,1);window.cadDraw()};$('bkls').append(c)});
- const K=M.bk||[];if(K.length){$('bkinfo').textContent=`b ${K[0].b} × t2 ${K[0].t} · ∠ ${K[0].deg}°`;$('bkmsg').textContent=K.some(q=>q.hit)?['جای خار به سوراخ پیشانی می‌رسد','شوێنی خار دەگاتە کونی سەر','Keyway runs into a face hole','مجرى الخابور يتقاطع مع ثقب في الوجه','Паз задевает торцевое отверстие','La rainure touche un trou de face','Nut trifft eine Stirnbohrung','キー溝が端面の穴に干渉します','键槽与端面孔干涉','La sede interseca un foro frontale','Kama kanalı alın deliğine giriyor'][ix]:''}const bad=(S.bk||[]).map(q=>one(q,M)).find(r=>typeof r=='string');if(bad)$('bkmsg').textContent=T(bad)};
+  c.textContent=`${q.n+1}) ${q.cnt>1?q.cnt+'× ':''}b${q.b} t2 ${q.t}${q.l?' L'+q.l:''}${typeof r=='string'?' ⚠':''} ✕`;c.title=typeof r=='string'?T(r):'';c.onclick=()=>{S.bk.splice(i,1);window.cadDraw()};$('bkls').append(c)});
+ const K=M.bk||[];if(K.length){$('bkinfo').textContent=`b ${K[0].b} × t2 ${K[0].t} · ${K.length}× ∠ ${K.map(q=>q.deg+'°').join(' ')}`;$('bkmsg').textContent=K.some(q=>q.hit)?['جای خار به سوراخ پیشانی می‌رسد','شوێنی خار دەگاتە کونی سەر','Keyway runs into a face hole','مجرى الخابور يتقاطع مع ثقب في الوجه','Паз задевает торцевое отверстие','La rainure touche un trou de face','Nut trifft eine Stirnbohrung','キー溝が端面の穴に干渉します','键槽与端面孔干涉','La sede interseca un foro frontale','Kama kanalı alın deliğine giriyor'][ix]:''}const bad=(S.bk||[]).map(q=>one(q,M)).find(r=>typeof r=='string');if(bad)$('bkmsg').textContent=T(bad)};
 window.bkUI=()=>setTimeout(U,0);
 new MutationObserver(()=>{if(document.getElementById('bsl2')&&!document.getElementById('bkbox'))U()}).observe(document.body,{childList:true,subtree:true});
 /* side/top view and front view */
@@ -3149,5 +3160,126 @@ const front=wFront;wFront=(S,M,x,y,w,h,sc,face)=>{const o=front(S,M,x,y,w,h,sc,f
   return`<g transform="rotate(${face?q.deg:-q.deg} ${cx} ${cy})"><path d="M${cx-h2} ${yy+.4}V${top}H${cx+h2}V${yy+.4}Z" fill="#fff" stroke="none"/><path d="M${cx-h2} ${yy}V${top}H${cx+h2}V${yy}" fill="none" stroke="#000" stroke-width=".4"${d}/></g>`+(i?'':`<text x="${cx}" y="${cy+2}" font-size="3" text-anchor="middle" direction="ltr" fill="#000" stroke="none">b${q.b} t2 ${q.t} ∠${q.deg}°</text>`)}).join('')};
 const dxf=wDxf;wDxf=M=>{const o=dxf(M),K=M.bk||[];if(!K.length||!(M.L>0))return o;const E=[],L=(a,b,c,d)=>E.push(['0','LINE','8','HIDDEN','10',a,'20',b,'30','0','11',c,'21',d,'31','0'].join('\n'));
  K.forEach(q=>{const T=q.R+q.t;for(const w of[-q.b/2,q.b/2]){const y=T*Math.cos(q.a)-w*Math.sin(q.a),y0=y*q.R/T;L(-q.z0,y,-q.z1,y);L(-q.z0,y0,-q.z0,y);L(-q.z1,y0,-q.z1,y)}});return o.replace(/0\nENDSEC/,E.join('\n')+'\n0\nENDSEC')};
+})();</script>
+<script id="kwfront">(()=>{const prev=wFront;wFront=(S,M,x,y,w,h,sc,face)=>{const o=prev(S,M,x,y,w,h,sc,face),K=M.kw||[];if(!K.length)return o;
+ const dm=Math.max(...M.B.map(p=>p.d)),lim=(Math.min(w,h)-28)/dm,fs=[10,5,2,1,.5,.4,.25,.2,.1,.05,.02,.01].find(v=>v<=Math.min(sc,lim))||Math.min(sc,lim),cx=x+w/2,cy=y+h/2-2;
+ return o+K.map(q=>{const R=q.R*fs,h2=q.b/2*fs,yy=cy-Math.sqrt(Math.max(0,R*R-h2*h2)),bot=cy-(q.R-q.t)*fs,front=M.B.filter(p=>face?p.z<q.z0:p.z>q.z1).every(p=>p.d/2<=q.R+1e-6),d=front?'':' stroke-dasharray="1.6 1"',deg=(face?1:-1)*q.a*180/Math.PI;
+  return`<g transform="rotate(${deg} ${cx} ${cy})">${front?`<path d="M${cx-h2} ${yy-.5}V${bot}H${cx+h2}V${yy-.5}Z" fill="#fff" stroke="none"/>`:''}<path d="M${cx-h2} ${yy}V${bot}H${cx+h2}V${yy}" fill="none" stroke="#000" stroke-width=".4"${d}/></g>`}).join('')};
+/* warn when an inner and an outer keyway on the same line leave no wall */
+const T=['دیواره‌ی بین خار داخلی و بیرونی کافی نیست','دیواری نێوان خاری ناوەوە و دەرەوە بەس نییە','Not enough wall between the inner and outer keyway','السمك بين المجرى الداخلي والخارجي غير كافٍ','Недостаточная стенка между внутренним и наружным пазами','Paroi insuffisante entre les rainures intérieure et extérieure','Zu wenig Wand zwischen innerer und äußerer Nut','内外キー溝の間の肉厚が不足しています','内外键槽之间壁厚不足','Parete insufficiente tra le sedi interna ed esterna','İç ve dış kanal arasında et kalınlığı yetersiz'];
+const ui=window.bkUI;window.bkUI=()=>{ui&&ui();setTimeout(()=>{const M=window.cadM,m=document.getElementById('bkmsg');if(!M||!m)return;
+ if((M.bk||[]).some(i=>(M.kw||[]).some(e=>Math.cos(i.a-e.a)>.9&&i.z0<e.z1&&e.z0<i.z1&&e.R-e.t<i.R+i.t+.5))){let l='fa';try{l=localStorage.getItem('lang')||'fa'}catch(x){}m.textContent=T[Math.max(0,['fa','ku','en','ar','ru','fr','de','ja','zh','it','tr'].indexOf(l))]}},5)};
+})();</script>
+<script id="kwangle">(()=>{
+const lang=()=>{let l='fa';try{l=localStorage.getItem('lang')||'fa'}catch(e){}return Math.max(0,['fa','ku','en','ar','ru','fr','de','ja','zh','it','tr'].indexOf(l))};
+const C=['تعداد خار (خالی = ۱)','ژمارەی خار (بەتاڵ = ۱)','Number of keyways (blank = 1)','عدد المجاري (فارغ = 1)','Количество пазов (пусто = 1)','Nombre de rainures (vide = 1)','Anzahl Nuten (leer = 1)','キー溝の数（空欄＝1）','键槽数量（空＝1）','Numero di sedi (vuoto = 1)','Kanal sayısı (boş = 1)'];
+const A=['زاویه بین خارها (درجه) — خالی = تقسیم مساوی','گۆشەی نێوان خارەکان (پلە) — بەتاڵ = دابەشی یەکسان','Angle between keyways (°) — blank = equal spacing','الزاوية بين المجاري (°) — فارغ = توزيع متساوٍ','Угол между пазами (°) — пусто = равномерно','Angle entre rainures (°) — vide = réparti','Winkel zwischen Nuten (°) — leer = gleichmäßig','キー溝間の角度（°）— 空欄＝等分','键槽间角度（°）— 空＝均分','Angolo tra le sedi (°) — vuoto = uguale','Kanallar arası açı (°) — boş = eşit'];
+const X=['خارها روی هم می‌افتند؛ تعداد را کم کن یا زاویه را عوض کن','خارەکان دەکەونە سەر یەک؛ ژمارە کەم بکە یان گۆشە بگۆڕە','Keyways overlap; reduce the number or change the angle','المجاري تتداخل؛ قلّل العدد أو غيّر الزاوية','Пазы пересекаются; уменьшите число или измените угол','Les rainures se chevauchent ; réduisez le nombre ou changez l’angle','Nuten überlappen; Anzahl verringern oder Winkel ändern','キー溝が重なります。数を減らすか角度を変えてください','键槽重叠，请减少数量或更改角度','Le sedi si sovrappongono; riduci il numero o cambia angolo','Kanallar üst üste biniyor; sayıyı azaltın veya açıyı değiştirin'];
+window.kwClashMsg=()=>X[lang()];
+window.kwClash=(offs,b,R)=>{const need=2*Math.asin(Math.min(1,(b/2+.25)/R))*180/Math.PI;return offs.some((a,i)=>offs.slice(i+1).some(c=>{let d=Math.abs(a-c)%360;return Math.min(d,360-d)<need}))};
+window.kwExpand=(S,M,a0)=>{let single=0;const out=[];(M.kw||[]).forEach(q=>{const n=Math.min(36,Math.max(1,Math.round(+q.cnt||1))),offs=n>1?Array.from({length:n},(_,k)=>k*(+q.ang||360/n)):[(single++)*(+q.ang||S.kwAng||S.bkAng||180)];
+ if(window.kwClash(offs,q.b,q.R)){(M.e||[]).push(X[lang()]);return}offs.forEach((o,k)=>out.push({...q,k,a:a0+o*Math.PI/180}))});M.kw=out};
+const num=v=>+String(v).trim().replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫,\/]/g,'.')||0;
+const put=()=>{for(const[p,after]of[['kw','kwadd'],['bk','bkgo']]){const ref=document.getElementById(after);if(!ref||document.getElementById(p+'cnt'))continue;
+ for(const[id,lab,ph]of[[p+'cnt',C,'1'],[p+'ang',A,'360 ÷ N']]){const w=document.createElement('label');w.style.cssText='display:block;width:100%;grid-column:1/-1;font-size:12px;margin:6px 0';w.textContent=lab[lang()];
+  const i=document.createElement('input');i.id=id;i.inputMode='decimal';i.placeholder=ph;i.style.cssText='width:100%;box-sizing:border-box;min-height:42px;text-align:center;display:block';w.append(i);ref.before(w);
+  i.addEventListener('input',e=>{e.stopPropagation();const S=window.cadS;if(!S)return;const L=p=='kw'?S.kw||[]:(S.bk||[]).filter(o=>o.n===+document.getElementById('bkn').value),q=L[L.length-1];if(!q)return;q.cnt=num(document.getElementById(p+'cnt').value);q.ang=num(document.getElementById(p+'ang').value);window.cadDraw()})}}};
+new MutationObserver(put).observe(document.body,{childList:true,subtree:true});setTimeout(put,500);
+})();</script>
+<script id="kwsymbols">(()=>{
+const N=[['جای خار خارجی (روی شفت)','شوێنی خاری دەرەوە (لەسەر شەفت)','External keyway (on shaft)','مجرى خابور خارجي (على العمود)','Наружный паз (на валу)','Rainure extérieure (sur l’arbre)','Außennut (auf der Welle)','外側キー溝（軸）','外键槽（轴上）','Sede esterna (sull’albero)','Dış kama kanalı (mil üzerinde)'],
+['جای خار داخلی (داخل بوش)','شوێنی خاری ناوەوە (ناو بوش)','Internal keyway (inside bush)','مجرى خابور داخلي (داخل الجلبة)','Внутренний паз (во втулке)','Rainure intérieure (dans la bague)','Innennut (in der Buchse)','内側キー溝（ブッシュ）','内键槽（衬套内）','Sede interna (nella boccola)','İç kama kanalı (burç içinde)']];
+const ic=[
+'<svg viewBox="0 0 64 64" width="52" height="52"><circle cx="32" cy="34" r="26" fill="#cfd8e3" stroke="#1d3fa8" stroke-width="3"/><path d="M25 7h14v13H25z" fill="#1d3fa8"/></svg>',
+'<svg viewBox="0 0 64 64" width="52" height="52"><circle cx="32" cy="32" r="29" fill="#cfd8e3" stroke="#1d3fa8" stroke-width="3"/><circle cx="32" cy="30" r="17" fill="#fff" stroke="#1d3fa8" stroke-width="3"/><path d="M26 45h12v11H26z" fill="#1d3fa8"/></svg>'];
+const head=i=>{let l='fa';try{l=localStorage.getItem('lang')||'fa'}catch(e){}const d=document.createElement('div');d.className='kwhead';d.style.cssText='display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:6px';d.innerHTML=ic[i]+'<span></span>';d.lastChild.textContent=N[i][Math.max(0,['fa','ku','en','ar','ru','fr','de','ja','zh','it','tr'].indexOf(l))];return d};
+const put=()=>{const add=document.getElementById('kwadd'),sec=add&&add.closest('details');if(!sec)return;
+ if(!document.getElementById('kwext')){const w=document.createElement('div');w.id='kwext';w.style.cssText='border:1px solid #2aa8ff;border-radius:10px;padding:8px;margin:8px 0';
+  const kids=[...sec.childNodes].filter(n=>!(n.nodeName==='SUMMARY'||n.id==='bkbox'));w.append(head(0),...kids);sec.querySelector(':scope>summary').after(w)}
+ const b=document.getElementById('bkbox');if(b){if(b.parentElement!==sec)sec.append(b);if(!b.querySelector('.kwhead')){b.querySelector('b').remove();b.prepend(head(1))}}};
+new MutationObserver(put).observe(document.body,{childList:true,subtree:true});setTimeout(put,500);
+})();</script>
+<script id="dxffront">(()=>{const prev=wDxf;wDxf=M=>{const o=prev(M);if(!(M.L>0))return o;const E=[],f=n=>(+n).toFixed(4),K=M.kw||[],I=M.bk||[],H=window.FHA||[],Rm=Math.max(...M.B.map(p=>p.d))/2,cx=Rm+40,
+ ent=a=>E.push(a.join('\n')),line=(x1,y1,x2,y2)=>ent(['0','LINE','8','FRONT','10',f(x1),'20',f(y1),'30','0','11',f(x2),'21',f(y2),'31','0']),circ=(x,y,r)=>ent(['0','CIRCLE','8','FRONT','10',f(x),'20',f(y),'30','0','40',f(r)]),arc=(r,s,e)=>ent(['0','ARC','8','FRONT','10',f(cx),'20','0','30','0','40',f(r),'50',f(((s%360)+360)%360),'51',f(((e%360)+360)%360)]);
+ const ring=(R,slots,dir)=>{if(!slots.length)return circ(cx,0,R);const S=slots.map(q=>({c:(((90-q.a*180/Math.PI)%360)+360)%360,h:Math.asin(Math.min(1,q.b/2/R))*180/Math.PI,q})).sort((a,b)=>a.c-b.c);
+  S.forEach((s,i)=>{const n=S[(i+1)%S.length];arc(R,s.c+s.h,n.c-n.h);const q=s.q,sa=Math.sin(q.a),ca=Math.cos(q.a),T=R+dir*q.t,y0=Math.sqrt(R*R-q.b*q.b/4),P=(r,w)=>[cx+r*sa+w*ca,r*ca-w*sa],p=[P(y0,-q.b/2),P(T,-q.b/2),P(T,q.b/2),P(y0,q.b/2)];for(let j=1;j<4;j++)line(...p[j-1],...p[j])})};
+ const radii=[...new Set([...M.B.map(p=>+(p.d/2).toFixed(4)),...K.map(q=>+q.R.toFixed(4))])];radii.forEach(R=>ring(R,K.filter(q=>Math.abs(q.R-R)<1e-3),-1));
+ if(M.bd){[...new Set((M.bs||[]).map(q=>+q.r.toFixed(4)))].forEach(R=>ring(R,I.filter(q=>Math.abs(q.R-R)<.5),1))}
+ H.forEach(h=>circ(cx+h.x,h.y,h.r));line(cx-Rm-5,0,cx+Rm+5,0);line(cx,-Rm-5,cx,Rm+5);
+ return o.replace(/0\nENDSEC\n0\nEOF\s*$/,E.join('\n')+'\n0\nENDSEC\n0\nEOF')};})();</script>
+<script id="myfolder">(()=>{
+const ix=()=>{let l='fa';try{l=localStorage.getItem('lang')||'fa'}catch(e){}return Math.max(0,['fa','ku','en','ar','ru','fr','de','ja','zh','it','tr'].indexOf(l))};
+const W={
+h:['📁 پوشه‌ی نقشه‌های من','📁 بوخچەی نەخشەکانم','📁 My drawings folder','📁 مجلد رسوماتي','📁 Папка «Мои чертежи»','📁 Dossier Mes dessins','📁 Ordner Meine Zeichnungen','📁 マイ図面フォルダー','📁 我的图纸文件夹','📁 Cartella I miei disegni','📁 Çizimlerim klasörü'],
+ok:['✅ در پوشه‌ی نقشه‌های من ذخیره شد','✅ لە بوخچەی نەخشەکانم پاشەکەوت کرا','✅ Saved in My drawings','✅ تم الحفظ في مجلد رسوماتي','✅ Сохранено в «Мои чертежи»','✅ Enregistré dans Mes dessins','✅ In Meine Zeichnungen gespeichert','✅ マイ図面に保存しました','✅ 已保存到我的图纸','✅ Salvato in I miei disegni','✅ Çizimlerim’e kaydedildi'],
+no:['ذخیره در پوشه انجام نشد','پاشەکەوتکردن سەرکەوتوو نەبوو','Could not save to the folder','تعذر الحفظ في المجلد','Не удалось сохранить','Échec de l’enregistrement','Speichern fehlgeschlagen','保存できませんでした','保存失败','Salvataggio non riuscito','Klasöre kaydedilemedi'],
+e:['هنوز چیزی ذخیره نشده','هێشتا هیچ پاشەکەوت نەکراوە','Nothing saved yet','لا يوجد شيء محفوظ بعد','Пока ничего не сохранено','Rien d’enregistré','Noch nichts gespeichert','まだ保存がありません','还没有保存内容','Ancora niente di salvato','Henüz kayıt yok'],
+v:['👁 دیدن','👁 بینین','👁 View','👁 عرض','👁 Открыть','👁 Voir','👁 Ansehen','👁 表示','👁 查看','👁 Vedi','👁 Gör'],
+o:['✏️ باز کردن در طراحی','✏️ کردنەوە لە دیزاین','✏️ Open in design','✏️ فتح في التصميم','✏️ Открыть в проекте','✏️ Ouvrir en conception','✏️ Im Entwurf öffnen','✏️ 設計で開く','✏️ 在设计中打开','✏️ Apri nel disegno','✏️ Tasarımda aç'],
+s:['💾 انتخاب محل و ذخیره','💾 شوێن هەڵبژێرە و پاشەکەوت بکە','💾 Choose location & save','💾 اختر المكان واحفظ','💾 Выбрать место и сохранить','💾 Choisir l’emplacement','💾 Speicherort wählen','💾 保存先を選んで保存','💾 选择位置保存','💾 Scegli dove salvare','💾 Konum seç ve kaydet'],
+d:['🗑 حذف','🗑 سڕینەوە','🗑 Delete','🗑 حذف','🗑 Удалить','🗑 Supprimer','🗑 Löschen','🗑 削除','🗑 删除','🗑 Elimina','🗑 Sil'],
+d2:['دوباره بزن تا حذف شود','دووبارە لێبدە بۆ سڕینەوە','Tap again to delete','اضغط مرة أخرى للحذف','Нажмите ещё раз','Touchez encore','Erneut tippen','もう一度タップ','再点一次删除','Tocca di nuovo','Silmek için tekrar dokun'],
+x:['این نسخه‌ی APK نمی‌تواند محل ذخیره را باز کند؛ APK باید دوباره ساخته شود. فایل در پوشه‌ی برنامه محفوظ است','ئەم وەشانە ناتوانێت بنێرێتە دەرەوە؛ فایلەکە لە بوخچەی بەرنامە پارێزراوە','This version cannot send files out; the file stays in the app folder','هذه النسخة لا تستطيع الإرسال للخارج؛ الملف محفوظ داخل التطبيق','Эта версия не может отправить файл; он сохранён в приложении','Cette version ne peut pas exporter ; le fichier reste dans l’application','Diese Version kann nicht exportieren; die Datei bleibt in der App','この版は外部に送れません。ファイルはアプリ内に残ります','此版本无法导出；文件保留在应用内','Questa versione non può esportare; il file resta nell’app','Bu sürüm dışa gönderemiyor; dosya uygulamada saklı']};
+const T=k=>W[k][ix()];
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('machinist-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>{d.close();ok(q.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})};
+const stamp=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())};
+const NM=[['نام فایل را بنویس','ناوی فایلەکە بنووسە','Enter a file name','اكتب اسم الملف','Введите имя файла','Nom du fichier','Dateiname eingeben','ファイル名を入力','请输入文件名','Scrivi il nome del file','Dosya adını yazın'],
+['ذخیره','پاشەکەوت','Save','حفظ','Сохранить','Enregistrer','Speichern','保存','保存','Salva','Kaydet'],['انصراف','پاشگەزبوونەوە','Cancel','إلغاء','Отмена','Annuler','Abbrechen','キャンセル','取消','Annulla','İptal']];
+const askName=ext=>new Promise(done=>{const o=document.createElement('div');o.id='myname';o.style.cssText='position:fixed;inset:0;z-index:100000;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:18vh 16px 0';
+ o.innerHTML=`<div style="width:100%;max-width:420px;background:#14284b;color:#fff;border-radius:16px;padding:16px;text-align:center"><b></b><div dir="ltr" style="display:flex;gap:6px;align-items:center;margin:12px 0"><input style="flex:1;min-width:0;min-height:46px;font-size:17px;text-align:center;border-radius:10px;border:2px solid #2aa8ff;background:#fff;color:#000"><span></span></div><button type="button" style="border:0;border-radius:10px;padding:12px 22px;margin:3px;font-weight:700;color:#fff;background:#e8890c"></button><button type="button" style="border:0;border-radius:10px;padding:12px 18px;margin:3px;color:#fff;background:#566"></button></div>`;
+ const q=x=>o.querySelector(x),i=q('input'),[ok,no]=o.querySelectorAll('button');q('b').textContent=NM[0][ix()];q('span').textContent=ext;ok.textContent=NM[1][ix()];no.textContent=NM[2][ix()];
+ const clean=()=>i.value.replace(/[\\/:*?"<>|\x00-\x1f]+/g,' ').trim().replace(/^\.+/,'').slice(0,80),upd=()=>{ok.disabled=!clean();ok.style.opacity=clean()?1:.4},end=v=>{o.remove();done(v)};
+ i.oninput=upd;i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&clean())end(clean())};ok.onclick=()=>{if(clean())end(clean())};no.onclick=()=>end(null);
+ ['click','keydown','input','change','pointerup'].forEach(ev=>o.addEventListener(ev,e=>e.stopPropagation()));document.body.append(o);upd();i.focus()});
+window.keepFile=async(blob,name)=>{try{const i=name.lastIndexOf('.'),ext=name.slice(i),base=await askName(ext);if(base==null)return false;
+ const used=new Set((await tx('readonly',s=>s.getAll())).map(r=>r.name));let n=base+ext;for(let k=2;used.has(n);k++)n=base+' ('+k+')'+ext;const data=await blob.arrayBuffer();
+ await tx('readwrite',s=>s.add({name:n,type:blob.type,data,time:Date.now()}));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}await list();return n}catch(e){return null}};
+const toast=t=>{const m=document.createElement('div');m.textContent=t;m.style.cssText='position:fixed;left:16px;right:16px;bottom:24px;z-index:99999;background:#14284b;color:#fff;padding:14px;border-radius:12px;text-align:center';document.body.append(m);setTimeout(()=>m.remove(),3500)};
+window.savedMsg=async(blob,name)=>{const n=await window.keepFile(blob,name);if(n===false)return false;if(!n){toast(T('no'));return null}const f=document.getElementById('myf');if(f)f.open=true;ask(n,await blob.arrayBuffer(),blob.type);return n};
+const ask=(name,data,type)=>{document.getElementById('myask')?.remove();const m=document.createElement('div');m.id='myask';m.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:99999;background:#14284b;color:#fff;padding:12px;border-radius:14px;text-align:center';
+ const t=document.createElement('div');t.textContent=T('ok')+': '+name;t.style.cssText='font-size:13px;word-break:break-all;margin-bottom:8px';const mk=(x,c,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.style.cssText='border:0;border-radius:10px;padding:12px 14px;margin:3px;font:700 15px sans-serif;color:#fff;background:'+c;b.onclick=fn;return b};
+ m.append(t,mk(T('s'),'#e8890c',()=>{m.remove();send({name,data,type})}),mk('✕','#566',()=>m.remove()));document.body.append(m)};
+addEventListener('hashchange',()=>document.getElementById('myask')?.remove());
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(b)});
+async function send(r){const blob=new Blob([r.data],{type:r.type}),f=new File([blob],r.name,{type:r.type}),cp=window.Capacitor&&window.Capacitor.Plugins;
+ try{if(cp&&cp.SaveAs){await cp.SaveAs.save({name:r.name,mime:r.type,data:await b64(blob)});return}
+  if(window.showSaveFilePicker&&!window.Capacitor){try{const ext='.'+r.name.split('.').pop(),h=await showSaveFilePicker({suggestedName:r.name,types:[{accept:{[r.type||'application/octet-stream']:[ext]}}]}),w=await h.createWritable();await w.write(blob);await w.close();toast('✅ '+r.name);return}catch(e){if(e.name==='AbortError')return}}
+  if(cp&&cp.Filesystem&&cp.Share){const w=await cp.Filesystem.writeFile({path:r.name,data:await b64(blob),directory:'CACHE'});await cp.Share.share({title:r.name,url:w.uri});return}
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+  if(window.Capacitor){toast(T('x'));return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=r.name;document.body.append(a);a.click();a.remove()}catch(e){if(e.name!=='AbortError'&&!/cancel/i.test(e.message||''))toast(T('x'))}}
+let urls=[];
+async function list(){const box=document.getElementById('myfl');if(!box)return;let A=[];try{A=await tx('readonly',s=>s.getAll())}catch(e){}
+ urls.forEach(u=>URL.revokeObjectURL(u));urls=[];box.innerHTML='';document.getElementById('myfc').textContent=`(${A.length})`;
+ if(!A.length){box.textContent=T('e');return}
+ A.sort((a,b)=>b.time-a.time).forEach(r=>{const img=/^image\//.test(r.type),u=img?URL.createObjectURL(new Blob([r.data],{type:r.type})):'';if(u)urls.push(u);
+  const c=document.createElement('div');c.style.cssText='border:1px solid #9996;border-radius:10px;padding:8px;margin:8px 0';
+  c.innerHTML=`<div style="display:flex;gap:8px;align-items:center" dir="ltr">${u?`<img src="${u}" alt="" style="width:56px;height:44px;object-fit:contain;background:#fff">`:'<span style="font-size:28px">📄</span>'}<div style="min-width:0;font-size:12px;word-break:break-all"><b></b><br>${Math.ceil(r.data.byteLength/1024)} KB</div></div><div class="a" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>`;
+  c.querySelector('b').textContent=r.name;const a=c.querySelector('.a'),btn=(t,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='width:auto;flex:1;margin:0;font-size:12px;padding:8px';b.textContent=t;b.onclick=()=>fn(b);a.append(b)};
+  if(u)btn(T('v'),()=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99998;background:#000d;overflow:auto;padding:8px';o.innerHTML=`<div style="color:#fff;font-size:28px;text-align:center">✕</div><img src="${u}" alt="" style="width:100%;background:#fff">`;o.onclick=()=>o.remove();document.body.append(o)});
+  if(/\.json$/.test(r.name))btn(T('o'),()=>{const i=document.getElementById('wfi');if(!i)return;const dt=new DataTransfer();dt.items.add(new File([r.data],r.name,{type:r.type}));i.files=dt.files;i.dispatchEvent(new Event('change'))});
+  btn(T('s'),()=>send(r));
+  let armed=0;btn(T('d'),async b=>{if(!armed){armed=1;b.textContent=T('d2');return}try{await tx('readwrite',s=>s.delete(r.id))}catch(e){}list()});
+  box.append(c)})}
+const put=()=>{if(location.hash!=='#acad'||document.getElementById('myf'))return;const m=document.querySelector('main');if(!m||!m.firstElementChild)return;
+ const d=document.createElement('details');d.id='myf';d.className='card';d.innerHTML=`<summary style="font-weight:700">${T('h')} <span id="myfc"></span></summary><div id="myfl"></div>`;m.prepend(d);list()};
+new MutationObserver(put).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',()=>setTimeout(put,50));
+})();</script>
+<script id="cadundo-js">(()=>{
+const names=['برگشت','گەڕانەوە','Undo','تراجع','Отменить','Annuler','Rückgängig','元に戻す','撤销','Annulla','Geri al'];
+let st=[],t=0;
+const key=j=>{const o=JSON.parse(j);return JSON.stringify([o.S,o.pd,o.F])};
+const on=()=>location.hash==='#acad'&&document.getElementById('wh')&&window.cadState;
+const btn=document.createElement('button');btn.id='cadundo';btn.type='button';
+btn.style.cssText='position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:900;display:none;border:0;border-radius:28px;padding:14px 20px;font:700 15px sans-serif;background:#e8890c;color:#fff;box-shadow:0 4px 14px #0006';
+const show=()=>{let l='fa';try{l=localStorage.getItem('lang')||'fa'}catch(e){}
+ btn.textContent='↶ '+names[Math.max(0,['fa','ku','en','ar','ru','fr','de','ja','zh','it','tr'].indexOf(l))];btn.style.display=on()?'block':'none';btn.disabled=st.length<2;btn.style.opacity=st.length<2?.45:1};
+const rec=()=>{if(on()){const j=window.cadState();if(!st.length||key(j)!==key(st[st.length-1])){st.push(j);if(st.length>100)st.shift()}}show()};
+const later=()=>{clearTimeout(t);t=setTimeout(rec,120)};
+['click','keydown','change','pointerup'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target!==btn)later()},true));
+addEventListener('hashchange',()=>setTimeout(rec,400));
+btn.onclick=()=>{if(!on())return;clearTimeout(t);const now=window.cadState();if(st.length&&key(now)!==key(st[st.length-1]))st.push(now);if(st.length<2)return show();st.pop();window.cadBack(st[st.length-1]);show()};
+document.body.append(btn);setTimeout(rec,800);
 })();</script>
 </body></html>
